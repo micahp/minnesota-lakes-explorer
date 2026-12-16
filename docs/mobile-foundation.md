@@ -33,7 +33,19 @@ The static explorer still uses its existing legacy files; the new vision screen'
 
 ## iOS foundation
 
-Keep discovery, fishing, collection journal and accounts in one mobile product. Implement the mobile data layer against the new catalog format and keep virtual catches separate from any real catch verification. Prototype in Expo/React Native using native screens; evaluate embedding the WebGL vertical slice temporarily against a native game renderer based on mobile profiling. The old React demo is a design/reference artifact, not an iOS-ready app.
+One mobile product, with distinct real and virtual fishing experiences. Navigation: Explore (lake map, historical DNR surveys, community observations); Fish (primary real-world catch logging and Proof of Fish); Play (virtual fishing); Collection (lake NFTs, catch history and achievements). The old React demo includes photo/length/species input, simulated verification, mock ledger and catch gallery; it is not a verified observation ingestion backend or an iOS-ready app.
+
+### Real-world Proof of Fish and the living lake dataset
+
+Anglers contribute ongoing evidence; the game consumes lake data and never produces real observations. The current lake collectible contract proves membership of a fixed historical dataset, not an individual catch. Keep its snapshot immutable and separate from evolving evidence. Gate production deployment on approval of this distinction, eligibility scope, collection naming and mint economics.
+
+1. Capture a photo, confirm the lake by canonical DOW ID (optional consented foreground location), and record date/time, reported species, optional length/unit and optional catch/release details. Save a draft offline and upload when connected. No wallet or token required.
+2. Persist an observation with stable ID, reporter ID, lake ID, capture/upload times, provenance, evidence reference, reported species/measurements, verification state and revision history. Keep original photo and precise location private with consent, deletion and retention controls. Public feed shows lake-level location rather than exact fishing spots.
+3. Verification tiers: self-reported, evidence submitted, location-consistent if supported, species-reviewed, flagged/rejected. Photos, location and AI suggestions are evidence, not conclusive verification. Check duplicate uploads, location inconsistencies, measurement evidence, and uncertain species. A species not previously observed in the lake is reviewable, not automatically rejected.
+4. Keep historical DNR records and community observations separate, with source, date and quality visible. Approved community observations may augment a versioned game species roster after review; they are not DNR surveys or estimates of abundance/catch probability. Virtual catches live in a separate game journal and cannot enter the real evidence pipeline.
+5. After the observation system and review process work, evaluate an append-only on-chain attestation or batched commitment for accepted catch evidence. Never publish personal data, photos or precise coordinates on chain. A hash establishes integrity and commitment, not biological truth. Corrections/revocations must be explicit. Do not introduce a second contract or FISH rewards before verification and anti-abuse criteria are validated.
+
+Ship a native Expo/React Native real catch vertical slice first: lake selection → capture → saved item → synced feed → review. Test persistence across restart, offline retries with idempotency, duplicate detection, canonical lake ID, access controls, review-state transitions and separation of virtual catches. Then connect the WebGL game to versioned lake data and evaluate device rendering. Day-one real-world features should work without wallet connectivity or blockchain deployment.
 
 Apple App Review Guideline 3.1.1 (reviewed Dec 16, 2026) permits showing owned NFTs but prohibits NFT ownership from unlocking app features or functionality. NFT-holder-only virtual cabins or gameplay access must not be used on iOS. Keep the game fully playable independent of wallet or NFT ownership, and review storefront-specific purchase/link rules before implementing transactions. See https://developer.apple.com/app-store/review/guidelines/ .
 
@@ -44,7 +56,7 @@ Apple App Review Guideline 3.1.1 (reviewed Dec 16, 2026) permits showing owned N
 3. Review the immutable dataset and provenance and freeze the public mint manifest. Review legacy photo rights before release.
 4. Use a fresh signer with Base Sepolia test ETH. Deploy, verify bytecode and constructor arguments on explorer, mint smoke tests, verify ownership/metadata and client network consistency. Do not use any old address or compromised signer.
 5. Only after approval, use a fresh funded signer for Base mainnet; choose reviewed dataset status and explicitly confirm deployment. Publish the receipt and exact manifest/root/digest; enable web minting only after verification. No credentials in git or chat.
-6. Build native mobile screens using this foundation; test device performance and retention around the fishing loop before adding multiplayer, NFTs-as-utility or paid extras. Complete Apple Developer enrollment, TestFlight, privacy and Store review before production distribution.
+6. In parallel with testnet validation, build and test the real-world catch logging and review vertical slice described above. Establish the living community data pipeline before game-data integration; then test virtual fishing on physical devices. Complete Apple Developer enrollment, TestFlight, privacy and Store review before production distribution. Mainnet is gated on the distinction between the lake collectible and real catch attestation.
 
 Current branch = foundation and local test evidence, not an App Store release or mainnet deployment.
 
