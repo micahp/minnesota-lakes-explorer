@@ -54,3 +54,7 @@ Alternatively, host the files on any web server.
 ## License
 
 See the LICENSE file for details.
+
+## Mobile foundation
+
+See [consolidation, contract design, and mobile release gates](docs/mobile-foundation.md). This branch recovers the historical React prototype, integrates data-backed virtual fishing, and introduces a locally verified immutable survey-backed NFT contract. See [contract setup and deployment](contracts/README.md) and [fishing game](fishing-game/README.md). The historical React demo is not a production verification system; its sample data and assets require review. No public deployment is configured.

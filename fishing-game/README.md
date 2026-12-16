@@ -31,3 +31,7 @@ Open `http://localhost:8000/fishing-game/` in a WebGL-capable browser. Alternati
 The lake environment and fish encounter table are illustrative, **not actual DNR lake geometry or survey-derived probabilities**. No NFT, wallet, real-world catch verification, multiplayer or conservation-data integration is implemented. Virtual catches must remain separate from verified real-world records.
 
 The next integration should reuse the Lake Explorer's lake identity and fish data loaded by `../js/data-loader.js`, with explicitly documented game-specific species availability, data provenance and missing-data behavior. This prototype does not alter the existing explorer or its production entry point.
+
+## Data-backed mode (foundation branch)
+
+Generate the candidate catalog: `python scripts/build-lake-catalog.py` from the repo root. Open the game with `?lake=<8-digit DOW>` via the vision screen. This restricts available species to positive historical catch records matched by exact DNR ID; the scene, encounter weighting and virtual lengths are still illustrative. Missing/unmatched catalogs block lake-specific play. The standalone game continues to work as the original demo, with a separate local journal per selected lake.

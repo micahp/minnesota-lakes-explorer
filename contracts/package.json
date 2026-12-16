@@ -1,0 +1,21 @@
+{
+  "name": "proof-of-fish",
+  "version": "1.0.0",
+  "description": "Immutable Minnesota lake collectibles backed by a reviewed survey manifest",
+  "scripts": {
+    "compile": "hardhat compile",
+    "deploy:base": "hardhat run scripts/deploy.js --network base",
+    "deploy:base-sepolia": "hardhat run scripts/deploy.js --network baseSepolia",
+    "verify:base": "hardhat verify --network base",
+    "test": "hardhat test",
+    "manifest": "node scripts/manifest.js",
+    "deploy:local": "hardhat run scripts/deploy.js"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "@openzeppelin/contracts": "^5.0.0",
+    "dotenv": "^16.4.0",
+    "hardhat": "^2.22.0",
+    "solc": "0.8.26"
+  }
+}

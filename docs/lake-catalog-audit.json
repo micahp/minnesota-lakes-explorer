@@ -1,0 +1,27 @@
+{
+  "provenance": {
+    "status": "candidate",
+    "sources": [
+      {
+        "path": "attached_assets/LAKE_METADATA_2024.xls",
+        "sha256": "328e082c4301fbf3746319092c2ba1172ca04e67d9c3a30c78fa86716f6019de"
+      },
+      {
+        "path": "attached_assets/GLOBAL_CATCH_FILE.CSV",
+        "sha256": "4d14328a2e613140658aa09c63dbd3892ba701134cb79ba91db9133cebc3f649"
+      }
+    ],
+    "review": "Automated exact DOW/ID join and positive historical catch evidence; candidate only, independent identity/data/license review required before mainnet."
+  },
+  "unambiguousMetadataLakes": 17127,
+  "candidateLakes": 3748,
+  "acceptedPositiveSurveyRows": 370082,
+  "rejections": {
+    "metadata_missing_id_name_or_county": 1,
+    "conflicting_metadata_ids": 0,
+    "nonnumeric_or_invalid_survey_id": 646,
+    "invalid_species": 33,
+    "no_positive_catch_evidence": 30,
+    "survey_id_not_in_unambiguous_metadata": 86
+  }
+}
