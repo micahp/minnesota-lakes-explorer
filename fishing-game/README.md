@@ -42,3 +42,15 @@ python scripts/render-shore3d.py --output northwoods-walk-and-catch.mp4
 The recorder uses a fresh browser save, real drag inputs and the cast/hook button. It captures actual compositor frames from the running game: walk, aim, cast, wait for the bite, hook, celebrate and open the journal. It checks that the angler moved and exactly one catch was saved before encoding the H.264 MP4. There are no teleports, forced fish or fabricated catch events. The random seed (default 42) controls encounters, but browser timing can vary. A failed playthrough exits without replacing the output.
 
 Use `--width 720 --height 1280` for a larger portrait, `--width 960 --height 540` for landscape, or `--lowres` on slower machines. `--fps` sets presentation frame rate (not guaranteed renderer throughput); `--seed` changes encounter randomness. Set `CHROME_BIN` or use `--chrome` to select an installed Chromium.
+
+### Angler rig
+
+The original primitive character has been replaced by a stylized local-space
+character with two-bone knees and elbows, overlapping hip and shoulder roots,
+continuous tapered fabric meshes, supported boots, and separate hands. The rod
+uses the right-hand joint, the catch display uses both hand targets, and the
+follow camera tracks a smoothed heading so a turn does not lose the character.
+The 3D acceptance script checks fixed bone lengths over all fishing poses and
+all curated Minnetonka fish sizes. This is a procedural prototype; it is not a
+final artist-authored skinned character, and device performance and foot sliding
+still need visual testing.

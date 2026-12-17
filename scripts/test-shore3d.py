@@ -43,6 +43,24 @@ with sync_playwright() as p:
     t.goto(URL)
     wait(t, 'window.game && game.mode==="idle"')
     wait(t, 'game.anglerVisible()')  # first rendered frame
+    # Rig invariant across the full walk cycle, every fishing state and species.
+    # Both bones must retain their lengths; endpoints (hands/boots) are shared.
+    rig_error = t.evaluate("""() => {
+        let error=0;
+        for(const {body} of Object.values(kinds))
+            for(const state of ['idle','cast','soak','nibble','bite','catching','caught'])
+                for(let i=0;i<96;i++){
+                    const p=anglerPose(state,i/13,true,i/96,body);
+                    for(const a of p.arms)error=Math.max(error,
+                        Math.abs(Math.hypot(...sub(a.shoulder,a.elbow))-.255),
+                        Math.abs(Math.hypot(...sub(a.elbow,a.hand))-.25));
+                    for(const l of p.legs)error=Math.max(error,
+                        Math.abs(Math.hypot(...sub(l.hip,l.knee))-.285),
+                        Math.abs(Math.hypot(...sub(l.knee,l.foot))-.28));
+                }
+        return error;
+    }""")
+    assert rig_error < 1e-6, f'limb segment length drifted: {rig_error}'
     assert t.evaluate('game.terrainVertices()') == 40*22*6
     assert t.evaluate('game.speciesPool().length') == 11
     assert t.evaluate('game.speciesPool().every(n=>Object.hasOwn(kinds,n))')

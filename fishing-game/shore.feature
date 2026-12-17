@@ -114,3 +114,16 @@ Feature: Discover a lake through virtual fishing
     Then its stationary fishing experience opens
     And I can return to Minnetonka and choose the 3D shore
     And my virtual journal remains lake-specific
+
+  @W1 @W3
+  Scenario: The angler has a coherent body throughout gameplay
+    Given I see the angler from behind on the shore
+    When the angler walks, turns, stops, casts, hooks and presents a fish
+    Then arms remain attached at the shoulders and legs at the hips
+    And the elbows and knees bend without changing bone lengths
+    And each foot remains attached to its ankle
+    And the fishing rod follows the gripping hand
+    And the landed fish is supported by both hands
+    And the camera keeps the angler in view
+    # Visual review required: bone-length checks alone do not establish
+    # mesh quality, ground contact, natural animation or publication readiness.

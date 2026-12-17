@@ -221,10 +221,14 @@ const trunkG=cylGeo(5,.14,.11,1.3),pineG=cylGeo(7,.95,0,2.3),blobG=sphereGeo(8,5
 let W,H,VP,eye=[0,4.4,-10],camF=[0,0,1],camR=[-1,0,0];
 function resize(){W=innerWidth;H=innerHeight;const d=Math.min(2,devicePixelRatio)*(LOW?.5:1);canvas.width=W*d;canvas.height=H*d;gl.viewport(0,0,W*d,H*d)}
 onresize=resize;resize();
-function updateCamera(dt){const d=dirOf(),t=[ang.x-d[0]*7.2,4.4,ang.z-d[1]*7.2],k=Math.min(1,5*dt);
- eye=[eye[0]+(t[0]-eye[0])*k,eye[1]+(t[1]-eye[1])*k,eye[2]+(t[2]-eye[2])*k];
- const look=[ang.x+d[0]*5,.8,ang.z+d[1]*5];
- camF=unit([look[0]-eye[0],0,look[2]-eye[2]]);camR=unit(cross([0,1,0],camF));
+let cameraHeading=ang.h;
+function updateCamera(dt){
+ const a=Math.atan2(Math.sin(ang.h-cameraHeading),Math.cos(ang.h-cameraHeading));
+ cameraHeading+=a*Math.min(1,5*dt);
+ const d=[Math.sin(cameraHeading),Math.cos(cameraHeading)];
+ eye=[ang.x-d[0]*6.4,3.95,ang.z-d[1]*6.4];
+ const look=[ang.x+d[0]*2.9,1.03,ang.z+d[1]*2.9];
+ camF=[d[0],0,d[1]];camR=unit(cross([0,1,0],camF));
  VP=mul(persp(.9,W/H,.1,500),lookA(eye,look))}
 function project(p){const m=VP;if(!m||m.length!==16)return null;const w=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15];if(w<=0)return null;
  return{x:(m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12])/w,y:(m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13])/w}}
@@ -268,33 +272,139 @@ function update(dt){
 // ---- Frame render.
 function stick(out,a,b,r0,r1,c){const d=unit(sub(b,a)),rx=Math.acos(Math.max(-1,Math.min(1,d[1]))),ry=Math.atan2(d[0],d[2]),l=Math.hypot(...sub(b,a));
  put(out,cylGeo(5,r0,r1,l),{t:a,rx,ry,c})}
+// ---- Angler rig: local-space articulated limbs with shared joint centres.
+// One pose drives the jacket, sleeves, hands, rod, trousers and boots.
+const avatarGeo=sphereGeo(16,12),detailGeo=sphereGeo(12,8);
+const add=(a,b)=>a.map((v,i)=>v+b[i]),scale=(a,k)=>a.map(v=>v*k);
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+function jointBetween(a,b,l1,l2,bend){
+ const delta=sub(b,a),length=Math.hypot(...delta),d=unit(delta);
+ const reach=Math.max(.001,Math.min(l1+l2-.001,Math.max(Math.abs(l1-l2)+.001,length)));
+ const along=(l1*l1-l2*l2+reach*reach)/(2*reach);
+ const normal=unit(sub(bend,scale(d,dot(bend,d))));
+ return add(add(a,scale(d,along)),scale(normal,Math.sqrt(Math.max(0,l1*l1-along*along))));
+}
+function anglerPose(state,cycle,isWalking,age,fishBody){
+ const walking=state==='idle'&&isWalking,sw=walking?Math.sin(cycle*7.6):0;
+ const lift=walking?Math.abs(Math.cos(cycle*7.6))*.026:0;
+ const showing=state==='caught',fishing=['cast','soak','nibble','bite','catching'].includes(state);
+ const castSweep=state==='cast'?Math.sin(Math.PI*Math.min(1,age/.6)):0;
+ const pull=state==='bite'||state==='catching';
+ const body=fishBody||[.15,.2,.28],fishCenter=[0,1.12,.34];
+ const legs=[],arms=[];
+ for(const side of [-1,1]){
+  const swing=side*sw,foot=[side*.137,.112+(walking?Math.max(0,swing)*.105:0),swing*.21];
+  const hip=[side*.128,.615+lift,0],knee=jointBetween(hip,foot,.285,.28,[0,0,1]);
+  legs.push({hip,knee,foot});
+  const shoulder=[side*.254,1.205+lift,.005];
+  let hand=[side*.296,.85+lift,-swing*.12];
+  if(side===1&&!fishing&&!showing)hand=[.30,.96+lift,.24];
+  if(fishing)hand=side===1?[.16,1.06+(pull?.11:0)+castSweep*.12,.34-castSweep*.15]:[-.055,.99+(pull?.10:0),.32-castSweep*.12];
+  if(showing)hand=[side*Math.min(.265,Math.max(.10,body[2]*.68)),fishCenter[1]-body[1]*.72,fishCenter[2]+body[0]*.52];
+  const elbow=jointBetween(shoulder,hand,.255,.25,[side*.55,-1,-.15]);
+  arms.push({shoulder,elbow,hand});
+ }
+ return {lift,legs,arms,fishCenter,rodGrip:arms[1].hand};
+}
+function renderAngler(out,pose,h,gy){
+ const origin=[ang.x,gy,ang.z],sin=Math.sin(h),cos=Math.cos(h);
+ const world=p=>[origin[0]+p[0]*cos+p[2]*sin,origin[1]+p[1],origin[2]-p[0]*sin+p[2]*cos];
+ const ball=(p,s,c,small=false)=>put(out,small?detailGeo:avatarGeo,{t:world(p),s,ry:h,c});
+ function segment(a,b,r,c,stretch=.60){
+  const A=world(a),B=world(b),d=unit(sub(B,A)),l=Math.hypot(...sub(B,A));
+  put(out,detailGeo,{t:mix(A,B,.5),s:[r,l/2+r*stretch,r],rx:Math.acos(Math.max(-1,Math.min(1,d[1]))),ry:Math.atan2(d[0],d[2]),c});
+ }
+ // A continuous tapered fabric tube follows the articulated joints.
+ // Shared ring vertices (and smooth radial normals) remove visible ball seams.
+ function fabric(points,radii,c){
+  const ringCount=12,rings=[];
+  for(let i=0;i<points.length;i++){
+   const tangent=unit(sub(points[Math.min(i+1,points.length-1)],points[Math.max(i-1,0)]));
+   const u=unit(cross(tangent,[0,0,1])),v=unit(cross(tangent,u));
+   const ring=[];
+   for(let j=0;j<ringCount;j++){
+    const a=j*2*Math.PI/ringCount,n=add(scale(u,Math.cos(a)),scale(v,Math.sin(a)));
+    ring.push({p:add(points[i],scale(n,radii[i])),n});
+   }rings.push(ring);
+  }
+  const mesh=[],emit=q=>mesh.push(...q.p,...q.n);
+  for(let i=0;i<rings.length-1;i++)for(let j=0;j<ringCount;j++){
+   const k=(j+1)%ringCount,a=rings[i][j],b=rings[i][k],c=rings[i+1][j],d=rings[i+1][k];
+   emit(a);emit(b);emit(c);emit(b);emit(d);emit(c);
+  }
+  put(out,mesh,{t:origin,ry:h,c});
+ }
+ const y=pose.lift,at=(x,Y,z)=>[x,Y+y,z],coat='#b76538',sleeve='#c87945',pants='#3d5256',boot='#70503d';
+ // Soft boots with soles, bent trouser legs and a shared pelvis.
+ for(const l of pose.legs){
+  fabric([add(l.hip,[0,.045,0]),l.hip,mix(l.hip,l.knee,.55),l.knee,mix(l.knee,l.foot,.50),l.foot,add(l.foot,[0,-.025,0])],
+   [.065,.121,.114,.103,.095,.086,.046],pants);
+  const f=l.foot;
+  ball(add(f,[0,-.071,.063]),[.116,.033,.170],'#463a31',true);
+  ball(add(f,[0,-.012,.058]),[.113,.084,.165],boot);
+  ball(add(f,[0,.049,-.018]),[.100,.097,.103],boot,true);
+ }
+ ball(at(0,.63,0),[.254,.172,.181],pants);
+ // One roomy jacket silhouette overlaps pelvis and shoulder roots.
+ ball(at(0,.975,0),[.305,.381,.237],coat);
+ ball(at(0,.762,0),[.292,.147,.229],'#a45734');
+ ball(at(0,1.197,0),[.286,.153,.214],coat);
+ ball(at(0,1.294,.012),[.208,.112,.192],'#e2bc82');
+ // Puffy hood/back panel and front zipper, pockets and collar.
+ ball(at(0,1.204,-.17),[.205,.17,.126],'#a45734');
+ ball(at(0,.989,-.232),[.183,.205,.062],'#81513a');
+ segment(at(0,.80,.23),at(0,1.21,.22),.017,'#e4bd89',.25);
+ for(const side of [-1,1]){
+  ball(at(side*.154,.866,.190),[.096,.079,.062],'#a45734',true);
+  segment(at(side*.105,1.27,.151),at(side*.18,1.19,.17),.040,'#e2bc82',.35);
+ }
+ // Sleeves use a two-bone chain; hands are separate and anchor props.
+ for(const a of pose.arms){
+  ball(a.shoulder,[.116,.119,.118],sleeve,true);
+  fabric([mix(a.shoulder,[0,a.shoulder[1],0],.33),a.shoulder,mix(a.shoulder,a.elbow,.44),mix(a.shoulder,a.elbow,.84),a.elbow,mix(a.elbow,a.hand,.22),mix(a.elbow,a.hand,.58),mix(a.elbow,a.hand,.86),a.hand],
+   [.08,.118,.108,.100,.096,.094,.084,.076,.052],sleeve);
+  const cuff=mix(a.elbow,a.hand,.79);
+  segment(mix(a.elbow,a.hand,.70),cuff,.088,'#8e462e',.45);
+  ball(a.hand,[.071,.084,.075],'#d99b6b');
+  ball(add(a.hand,[a.hand[0]>0?-.045:.045,.018,.034]),[.035,.041,.043],'#d99b6b',true);
+ }
+ // Neck, cheeky oversized head and original ribbed knit cap.
+ ball(at(0,1.345,0),[.13,.15,.123],'#d99b6b',true);
+ ball(at(0,1.59,-.054),[.318,.329,.279],'#594137');
+ ball(at(0,1.555,.033),[.296,.303,.278],'#e0a572');
+ for(const side of [-1,1]){
+  ball(at(side*.293,1.55,.018),[.073,.084,.065],'#d39264');
+  ball(at(side*.12,1.578,.275),[.047,.064,.027],'#fff3d9',true);
+  ball(at(side*.12,1.578,.298),[.029,.042,.017],'#263f3b',true);
+  ball(at(side*.112,1.593,.312),[.009,.013,.007],'#fff8e3',true);
+  segment(at(side*.075,1.665,.253),at(side*.167,1.655,.25),.016,'#68483c',.5);
+  ball(at(side*.172,1.49,.246),[.057,.030,.018],'#ce805d',true);
+ }
+ ball(at(0,1.527,.305),[.055,.046,.057],'#d08b5d',true);
+ segment(at(-.048,1.457,.282),at(0,1.444,.296),.012,'#814b40');
+ segment(at(0,1.444,.296),at(.048,1.457,.282),.012,'#814b40');
+ ball(at(0,1.757,-.012),[.335,.215,.315],'#356e65');
+ ball(at(0,1.704,-.005),[.344,.080,.322],'#42877b');
+ // Knit ribbing around the cuff; subtle highlights, not disconnected shapes.
+ for(let i=0;i<20;i++){
+  const a=i*Math.PI/10;
+  segment(at(Math.sin(a)*.329,1.662,Math.cos(a)*.304),at(Math.sin(a)*.330,1.740,Math.cos(a)*.306),.009,'#4d9587',.30);
+ }
+ ball(at(.026,1.974,-.022),[.083,.073,.080],'#e0b976',true);
+ return world;
+}
 function buildSolid(){
  const out=[];
- const gy=groundY(ang.x,ang.z),h=ang.h+(mode==='caught'?Math.PI:0);
- const perp=[Math.cos(h),0,-Math.sin(h)],fwd=[Math.sin(h),0,Math.cos(h)];
- // Ground contact and a readable front-facing portrait during the catch reveal.
- put(out,diskGeo(16,.5),{t:[ang.x,gy+.005,ang.z],s:[.85,1,.65],c:'#536449',a:.3});
- // legs and boots
- for(const s of[-1,1]){const sw=(moving?Math.sin(walkT*6):0)*s*.4;
-  const fx=fwd[0]*sw*.18,fz=fwd[2]*sw*.18,bx=fwd[0]*sw*.55,bz=fwd[2]*sw*.55;
-  put(out,cylGeo(6,.085,.07,.55),{t:[ang.x+perp[0]*s*.13+fx,gy,ang.z+perp[2]*s*.13+fz],rx:sw,c:'#483631'});
-  put(out,boxGeo(.16,.1,.26),{t:[ang.x+perp[0]*s*.13+bx,gy+.05,ang.z+perp[2]*s*.13+bz],ry:h,c:'#3a2e2a'})}
- // body, vest, head, hat
- put(out,sphereGeo(9,7),{t:[ang.x,gy+.95,ang.z],s:[.3,.42,.26],c:'#e2703a'});
- put(out,sphereGeo(8,6),{t:[ang.x,gy+.78,ang.z],s:[.31,.24,.27],c:'#cb542e'});
- put(out,sphereGeo(9,7),{t:[ang.x,gy+1.42,ang.z],s:[.16,.18,.17],c:'#eaa06b'});
- put(out,cylGeo(9,.3,.3,.05),{t:[ang.x,gy+1.52,ang.z],c:'#3f7d6c'});
- put(out,cylGeo(9,.18,.15,.15),{t:[ang.x,gy+1.55,ang.z],c:'#3f7d6c'});
- // Arms lift the landed fish toward the camera.
- if(mode==='caught'){
-  for(const side of [-1,1])put(out,sphereGeo(6,4),{t:[ang.x+fwd[0]*.151+perp[0]*side*.053,gy+1.44,ang.z+fwd[2]*.151+perp[2]*side*.053],s:[.022,.027,.022],c:'#3a3832'});
- }
- const hands=[ang.x+fwd[0]*.42,gy+(mode==='caught'?1.18:1.12),ang.z+fwd[2]*.42];
- for(const s of[-1,1])stick(out,[ang.x+perp[0]*s*.28,gy+1.32,ang.z+perp[2]*s*.28],hands,.055,.045,'#e2703a');
- put(out,sphereGeo(6,4),{t:hands,s:[.06,.06,.06],c:'#eaa06b'});
+ const gy=groundY(ang.x,ang.z),h=ang.h+(mode==='caught'?Math.PI*(reduce.matches?1:smooth((now-at)/.5)):0);
+ const fwd=[Math.sin(h),0,Math.cos(h)];
+ const pose=anglerPose(mode,walkT,moving,now-at,heldFish?kinds[heldFish.species].body:null);
+ put(out,diskGeo(20,.5),{t:[ang.x,gy+.008,ang.z],s:[.66,1,.43],c:'#58604a',a:.24});
+ const world=renderAngler(out,pose,h,gy),hands=world(pose.rodGrip);
  // rod: two segments; bend with tension
  const tension=mode==='bite'||mode==='catching'?1:mode==='soak'||mode==='nibble'?.6:.15;
- const rx1=.7+.55*tension,rx2=.12+.5*tension;
+ const castSwing=mode==='cast'?Math.sin(Math.PI*Math.min(1,(now-at)/FLY)):0;
+ const rx1=.65+.58*tension-castSwing*1.12,rx2=.12+.5*tension;
  const dirv=(rx)=>{const c=Math.cos(rx),s=Math.sin(rx);return[Math.sin(h)*s,c,Math.cos(h)*s]};
  const b1=hands,d1=dirv(rx1),mid=[b1[0]+d1[0]*.7,b1[1]+d1[1]*.7,b1[2]+d1[2]*.7],d2=dirv(rx1+rx2),tip=[mid[0]+d2[0]*.65,mid[1]+d2[1]*.65,mid[2]+d2[2]*.65];
  if(mode!=='caught')put(out,cylGeo(5,.02,.014,.7),{t:b1,rx:rx1,ry:h,c:'#49372c'});
@@ -312,14 +422,23 @@ function buildSolid(){
   if(mode==='catching'){const t=Math.min(1,(now-arcStart)/1.15),e=t*t*(3-2*t);
    const B=[ang.x+fwd[0]*.5,gy+1.05,ang.z+fwd[2]*.5];
    p=bez(arcStartPt,[(arcStartPt[0]+B[0])/2,gy+2.6,(arcStartPt[2]+B[2])/2],B,e);fh=displayFish.h;ribbon(out,tip,p,.008,'#fffce8',.9)}
-  else{p=[ang.x+fwd[0]*.53,gy+1.18,ang.z+fwd[2]*.53];fh=h+Math.PI/2}
-  const wob=reduce.matches?0:mode==='catching'?Math.sin(now*14)*.3:Math.sin(now*3)*.1;
-  put(out,sphereGeo(9,7),{t:p,s:k.body,ry:fh+wob,c:k.col});
-  put(out,sphereGeo(6,4),{t:[p[0]-Math.sin(fh)*k.body[2]*1.12,p[1],p[2]-Math.cos(fh)*k.body[2]*1.12],s:[k.body[0]*.8,k.body[1]*.8,k.body[2]*.5],ry:fh,rz:reduce.matches?0:Math.sin(now*9)*.12,c:k.col});
-  put(out,sphereGeo(6,4),{t:[p[0],p[1]+k.body[1]*.76,p[2]],ry:fh,s:[k.body[0]*.18,k.body[1]*.65,k.body[2]*.38],c:k.col});
-  for(const side of [-1,1]){const ep=[p[0]+Math.sin(fh)*k.body[2]*.65+side*Math.cos(fh)*k.body[0]*.78,p[1]+k.body[1]*.23,p[2]+Math.cos(fh)*k.body[2]*.65-side*Math.sin(fh)*k.body[0]*.78];
+  else{p=world(pose.fishCenter);fh=h+Math.PI/2}
+  const wob=reduce.matches?0:mode==='catching'?Math.sin(now*14)*.3:0;
+  const orient=fh+wob,body=k.body;
+  const local=q=>[p[0]+q[0]*Math.cos(orient)+q[2]*Math.sin(orient),p[1]+q[1],p[2]-q[0]*Math.sin(orient)+q[2]*Math.cos(orient)];
+  put(out,avatarGeo,{t:p,s:body,ry:orient,c:k.col});
+  // Flattened fins have a shared root at the body, not a detached ball.
+  const fin=(points,color)=>{
+   const mesh=[],V=(a,n)=>mesh.push(...a,...n);
+   for(let i=1;i<points.length-1;i++){V(points[0],[1,0,0]);V(points[i],[1,0,0]);V(points[i+1],[1,0,0]);V(points[0],[-1,0,0]);V(points[i+1],[-1,0,0]);V(points[i],[-1,0,0]);}
+   put(out,mesh,{t:p,ry:orient,c:color});
+  };
+  fin([[0,0,-body[2]*.78],[0,body[1]*.82,-body[2]*1.57],[0,0,-body[2]*1.27],[0,-body[1]*.72,-body[2]*1.57]],k.col);
+  fin([[0,body[1]*.64,body[2]*.30],[0,body[1]*1.32,0],[0,body[1]*.75,-body[2]*.55]],k.col);
+  put(out,detailGeo,{t:local([0,-body[1]*.48,body[2]*.07]),s:[body[0]*.83,body[1]*.50,body[2]*.73],ry:orient,c:'#bdc2a3'});
+  for(const side of [-1,1]){const ep=[p[0]+Math.sin(orient)*k.body[2]*.65+side*Math.cos(orient)*k.body[0]*.78,p[1]+k.body[1]*.23,p[2]+Math.cos(orient)*k.body[2]*.65-side*Math.sin(orient)*k.body[0]*.78];
    put(out,sphereGeo(6,4),{t:ep,s:[.036,.036,.036],c:'#f7e8b2'});
-   put(out,sphereGeo(5,4),{t:[ep[0]+side*Math.cos(fh)*.024,ep[1],ep[2]-side*Math.sin(fh)*.024],s:[.018,.018,.018],c:'#283133'})}}
+   put(out,sphereGeo(5,4),{t:[ep[0]+side*Math.cos(orient)*.024,ep[1],ep[2]-side*Math.sin(orient)*.024],s:[.018,.018,.018],c:'#283133'})}}
  return out}
 let rodTip=[0,1,0],arcStartPt=[0,0,0];
 const bez=(A,B,C,t)=>[A[0]*(1-t)*(1-t)+B[0]*2*(1-t)*t+C[0]*t*t,A[1]*(1-t)*(1-t)+B[1]*2*(1-t)*t+C[1]*t*t,A[2]*(1-t)*(1-t)+B[2]*2*(1-t)*t+C[2]*t*t];
