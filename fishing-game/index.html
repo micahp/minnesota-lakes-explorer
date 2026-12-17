@@ -1,14 +1,16 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Northwoods · Lake Minnetonka Regional Park</title>
+<title>Northwoods · Lake Minnetonka (park-inspired)</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#9fd3de;color:#234940;font:600 16px system-ui,sans-serif}canvas{width:100%;height:100%;position:fixed;touch-action:none}header,footer{position:fixed;display:flex;align-items:center;gap:9px;left:4%;right:4%;pointer-events:none}header{top:max(18px,env(safe-area-inset-top))}footer{bottom:max(22px,env(safe-area-inset-bottom));flex-direction:column}button,select,dialog{color:inherit;font:inherit;background:#fffae7;border:none;border-radius:26px;padding:12px 17px;box-shadow:0 4px 0 #173d4930;cursor:pointer;pointer-events:auto}#act{font-size:19px;padding:15px 36px;background:#ffcf55;border:3px solid #fff6cc;color:#49351a;min-width:180px}#hint{color:white;text-shadow:0 1px 5px #002f47,0 1px 3px #002f47;text-align:center;font-size:15px}dialog{width:min(430px,92vw);max-height:78dvh;cursor:auto;padding:22px}dialog::backdrop{background:#14374266}dialog button{float:right;background:#e4edcf}h2{margin:6px 0}small{font-weight:500}article{padding:11px 0;border-bottom:1px solid #dce4cd;display:flex;justify-content:space-between;font-size:14px}#act:active{transform:translateY(3px)}@media(max-width:510px){header{left:3%;right:3%;gap:5px}header>*{font-size:13px;padding:12px 9px}#hint{font-size:14px}}
 #log{width:min(490px,94vw);max-height:85dvh}#log h2{font-size:22px;margin-right:60px}#list>small:first-child{letter-spacing:1.4px;font-size:11px;font-weight:800;color:#547569}#list section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}figure{margin:0;background:#f1ebd4;padding:8px;border-radius:17px;text-align:center}figcaption{font-size:14px;margin:6px 0 2px}.badge{display:grid;place-items:center;aspect-ratio:1.65;background:#d8e8d5;border-radius:12px;overflow:hidden}.badge>*{width:100%;height:100%;object-fit:contain;position:static;filter:drop-shadow(0 3px 2px #27493333)}
 #prize{position:fixed;top:20%;right:8%;width:min(32vw,175px);pointer-events:none;transform:rotate(5deg);border-radius:17px;overflow:hidden;box-shadow:0 4px 12px #13474540}#prize:empty{display:none}#prize .badge{border:4px solid ivory}@media(prefers-reduced-motion:no-preference){#prize .badge{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.45)}to{transform:scale(1)}}}
-#bite{position:fixed;display:none;color:#fff;font:900 34px system-ui;text-shadow:0 2px 6px #002f47,0 0 3px #002f47;pointer-events:none}#place{font-weight:800;letter-spacing:.4px}
+#bite{position:fixed;display:none;color:#fff;font:900 34px system-ui;text-shadow:0 2px 6px #002f47,0 0 3px #002f47;pointer-events:none}#lakePick{position:relative;background:#fffae7;border-radius:26px;box-shadow:0 4px 0 #173d4930;padding:12px 17px;min-width:0;pointer-events:auto;white-space:nowrap;font-weight:800}
+#place{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#lakePick:focus-within{outline:2px solid #234940}
 </style></head><body>
-<canvas id="c" aria-label="Walkable shore at Lake Minnetonka Regional Park. Drag or use arrow keys to walk; cast toward a shadow"></canvas>
+<canvas id="c" aria-label="Walkable shore inspired by Lake Minnetonka Regional Park. Drag or use arrow keys to walk; cast toward a shadow"></canvas>
 <div id="bite">!</div><div id="prize" aria-hidden="true"></div>
-<header><button id="place">Lake Minnetonka · Regional Park</button><button id="time" aria-label="Light">Day</button><button id="book">Journal</button></header>
+<header><label id="lakePick">Lake Minnetonka ▾<select id="place" aria-label="Choose lake"><option value="27013300">Lake Minnetonka</option><option value="16000100">Lake Superior</option><option value="69037800">Lake Vermilion</option><option value="11020300">Leech Lake</option><option value="48000200">Mille Lacs</option></select></label><button id="time" aria-label="Light">Day</button><button id="book">Journal</button></header>
 <footer><div id="hint" role="status"></div><button id="act">Cast line</button></footer>
 <dialog id="log"><button id="closeLog">Close</button><div id="list"></div></dialog>
 <script>
@@ -32,22 +34,37 @@ function persist(){try{localStorage.setItem('northwoods-virtual-v2',JSON.stringi
 const shoreZ=x=>1.5*Math.sin(x*.12);
 const PIER={x0:6.9,x1:9.1,z0:-1.5,z1:13.5,y:.85};
 const onPier=(x,z)=>x>=PIER.x0&&x<=PIER.x1&&z>=PIER.z0&&z<=PIER.z1;
-const walkable=(x,z)=>Number.isFinite(x)&&Number.isFinite(z)&&Math.abs(x)<=34&&z>=-36&&(onPier(x,z)||z<=shoreZ(x)-.35);
+const trees=[];{let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ for(let i=0;i<14;i++){const x=-30+i*4.5+rnd()*2,z=shoreZ(x)-6-rnd()*7;trees.push({x,z,s:.8+rnd()*.7,pine:i%3!==1})}}
+const rocks=[[-8,.3,.7],[-3,-.5,.55],[14.5,.4,.8]].map(([x,d,r])=>({x,z:shoreZ(x)-1.5+d*4,r}));
+const blocked=(x,z)=>(Math.abs(x-11.3)<1.9&&Math.abs(z+3)<1.65)||(Math.abs(x-8)<.99&&Math.abs(z-12.9)<.45)||rocks.some(o=>Math.hypot(x-o.x,z-o.z)<o.r+.3)||trees.some(o=>Math.hypot(x-o.x,z-o.z)<.14*o.s+.3);
+const walkable=(x,z)=>Number.isFinite(x)&&Number.isFinite(z)&&Math.abs(x)<=34&&z>=-36&&(onPier(x,z)||z<=shoreZ(x)-.35)&&!blocked(x,z);
 const groundY=(x,z)=>onPier(x,z)?PIER.y:.18;
-const isWater=(x,z)=>z>shoreZ(x)+.7;
+const isWater=(x,z)=>z>shoreZ(x)+.7&&!onPier(x,z);
 let ang={x:2,z:-3,h:0};
-try{const p=JSON.parse(localStorage.getItem('northwoods-pos-v1'));if(walkable(p.x,p.z)){ang={x:+p.x||2,z:+p.z||-3,h:+p.h||0}}}catch{}
+try{const p=JSON.parse(localStorage.getItem('northwoods-pos-v1'));if(walkable(p.x,p.z)){ang={x:p.x,z:p.z,h:Number.isFinite(p.h)?p.h:0}}}catch{}
 function dirOf(){return[Math.sin(ang.h),Math.cos(ang.h)]}
 function savePos(){try{localStorage.setItem('northwoods-pos-v1',JSON.stringify({x:ang.x,z:ang.z,h:ang.h}))}catch{}}
-// ---- Fish shadows: two contrasting species, attention-range engagement (W2).
+// ---- Fish shadows: all playable survey-backed species, attention-range engagement (W2).
+let phase=0;
 const kinds={'bluegill':{range:2.4,speed:1.15,size:.8,shadow:[.34,.16],body:[.16,.22,.26],col:'#5d7f62'},
-             'northern pike':{range:3.4,speed:1.55,size:1.5,shadow:[.6,.2],body:[.12,.16,.62],col:'#5c6e3d'}};
-let fish=[{x:.6,z:5.4},{x:5.5,z:8.5},{x:-4.5,z:7.2},{x:12,z:10.5}].map((p,i)=>spawnFish(Object.assign(p,{i})));
-function rollSpecies(){const w=Object.entries(kinds).map(([n,k])=>[n,Math.pow(waters[LAKE].counts[n],.32)]);let a=Math.random()*w.reduce((s,e)=>s+e[1],0);return w.find(e=>(a-=e[1])<=0)[0]}
+             'northern pike':{range:3.4,speed:1.55,size:1.5,shadow:[.6,.2],body:[.12,.16,.62],col:'#5c6e3d'},
+ 'yellow perch':{range:2.5,speed:1.2,shadow:[.4,.15],body:[.12,.18,.32],col:'#b8a447'},
+ 'black crappie':{range:2.5,speed:1.1,shadow:[.4,.19],body:[.14,.25,.29],col:'#82918b'},
+ 'largemouth bass':{range:2.8,speed:1.35,shadow:[.5,.2],body:[.17,.23,.42],col:'#68884e'},
+ 'walleye':{range:3,speed:1.35,shadow:[.51,.16],body:[.12,.18,.44],col:'#ad9848'},
+ 'smallmouth bass':{range:2.8,speed:1.4,shadow:[.44,.17],body:[.14,.2,.36],col:'#927951'},
+ 'pumpkinseed':{range:2.3,speed:1.1,shadow:[.31,.16],body:[.15,.21,.23],col:'#4f9e89'},
+ 'rock bass':{range:2.4,speed:1.15,shadow:[.36,.17],body:[.14,.21,.28],col:'#987644'},
+ 'muskellunge':{range:3.5,speed:1.5,shadow:[.7,.19],body:[.14,.17,.72],col:'#668760'},
+ 'white sucker':{range:2.7,speed:1.2,shadow:[.46,.14],body:[.12,.15,.39],col:'#a99573'}
+};
+let fish=[{x:2,z:4.5,starter:true},{x:5.5,z:8.5},{x:-4.5,z:7.2},{x:9.8,z:17.2}].map((p,i)=>spawnFish(Object.assign(p,{i})));
+function rollSpecies(){const w=pool().map(([n,c])=>[n,Math.pow(c,.32)*(phase&&['walleye','black crappie','lake trout'].includes(n)?2:1)]);let a=Math.random()*w.reduce((s,e)=>s+e[1],0);return w.find(e=>(a-=e[1])<=0)[0]}
 function spawnFish(f){const sp=rollSpecies(),k=kinds[sp];return Object.assign({species:sp,h:Math.random()*6.28,seed:Math.random()*10,state:'wander'},f,k)}
-function respawn(f){f.x=-13+Math.random()*32;f.z=3.5+Math.random()*9.5;f.h=Math.random()*6.28;f.state='wander'}
+function respawn(f){if(!f)return;const sp=rollSpecies();Object.assign(f,kinds[sp],{species:sp,h:Math.random()*6.28,state:'wander',starter:false});do{f.x=-13+Math.random()*32;f.z=3.5+Math.random()*17.5}while(!isWater(f.x,f.z))}
 // ---- Fishing state machine: idle → cast → soak → nibble → bite → catching → caught.
-let mode='idle',at=0,now=0,landPt=null,engaged=null,nibStart=0,biteStart=0,arcStart=0,arcFish=null;
+let mode='idle',at=0,now=0,landPt=null,engaged=null,nibStart=0,biteStart=0,arcStart=0,arcFish=null,heldFish=null;
 const msg=(m,s,b)=>{mode=m;at=now;if(m!=='bite')$('bite').style.display='none';hint.textContent=s;act.textContent=b};
 function floatPt(){return landPt?[landPt[0],landPt[1]]:null}
 function cast(){$('prize').replaceChildren();
@@ -57,9 +74,9 @@ function cast(){$('prize').replaceChildren();
  msg('cast','Watch the float…','Reel in');
  const near=fish.filter(f=>Math.hypot(f.x-lx,f.z-lz)<=f.range).sort((a,b)=>Math.hypot(a.x-lx,a.z-lz)-Math.hypot(b.x-lx,b.z-lz))[0];
  if(near)engaged=near;
- else setTimeout(()=>{if(mode==='soak')hint.textContent='Nothing showed interest. Reel in and read the water.'},1200);
+ 
 }
-function soak(){msg('soak',engaged?'A shadow noticed your float.':'',engaged?'Reel in':'Reel in')}
+function soak(){msg('soak',engaged?'A shadow noticed your float.':'Nothing showed interest. Reel in and read the water.','Reel in')}
 function hook(){
  if(!engaged)return;
  const key=LAKE+'-'+engaged.species,fp=floatPt();
@@ -72,12 +89,12 @@ function settle(){
  const first=record[LAKE+'-'+arcFish.species]===1;
  $('prize').replaceChildren();$('prize').append(sticker(arcFish.species));
  msg('caught',(first?'First catch here! ':'Caught ')+title(arcFish.species)+' · × '+record[LAKE+'-'+arcFish.species]+(saved?'':' · Session only'),'Cast again');
- respawn(arcFish);arcFish=null;
+ heldFish={...arcFish};respawn(arcFish);arcFish=null;
 }
-function reset(){$('prize').replaceChildren();msg('idle','Drag or use the arrow keys to walk.','Cast line');landPt=null;engaged=null}
+function reset(){heldFish=null;$('prize').replaceChildren();msg('idle','Drag or use the arrow keys to walk.','Cast line');landPt=null;engaged=null}
 function action(){
  if(mode==='idle')cast();
- else if(mode==='cast')soak();
+ else if(mode==='cast')reset();
  else if(mode==='soak'){reset();hint.textContent='Line in.'}
  else if(mode==='nibble'){respawn(engaged);engaged=null;landPt=null;msg('idle','Too early — it slipped off.','Cast line')}
  else if(mode==='bite')hook();
@@ -86,7 +103,7 @@ function action(){
 }
 // ---- Input: walking and casting are distinct (W1). Drag/keys walk; button, Space and taps act.
 const keys=new Set();
-addEventListener('keydown',e=>{if(log.open)return;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD'].includes(e.code)){e.preventDefault();keys.add(e.code)}if(e.code==='Space'&&!e.repeat&&![act,$('book'),$('time')].includes(e.target)){e.preventDefault();action()}});
+addEventListener('keydown',e=>{if(log.open||e.target.tagName==='SELECT')return;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD'].includes(e.code)){e.preventDefault();keys.add(e.code)}if(e.code==='Space'&&!e.repeat&&![act,$('book'),$('time')].includes(e.target)){e.preventDefault();action()}});
 addEventListener('keyup',e=>keys.delete(e.code));
 let drag=null;
 canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,t:performance.now(),moved:false,vec:[0,0]};canvas.setPointerCapture(e.pointerId)});
@@ -96,9 +113,12 @@ canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-dra
 canvas.addEventListener('pointerup',e=>{if(!drag)return;const wasDrag=drag.moved,age=performance.now()-drag.t;drag=null;
  if(!wasDrag&&age<400&&mode!=='idle')action(); // a quick tap acts but never casts; walking never casts (W1)
 });
-$('book').onclick=()=>{renderJournal();log.showModal()};log.onclose=()=>$('list').replaceChildren();$('closeLog').onclick=()=>log.close();
+function clearInput(){keys.clear();drag=null}
+addEventListener('blur',clearInput);canvas.addEventListener('pointercancel',clearInput);canvas.addEventListener('lostpointercapture',clearInput);
+$('book').onclick=()=>{clearInput();renderJournal();log.showModal()};log.onclose=()=>$('list').replaceChildren();$('closeLog').onclick=()=>log.close();
 act.onclick=action;
-$('time').onclick=()=>{phase=(phase+1)%3;$('time').textContent=['Day','Dusk','Dawn'][phase];buildSky()};
+$('place').onchange=()=>{savePos();location.href='stationary.html?lake='+$('place').value};
+$('time').onclick=()=>{if(mode==='catching')settle();if(mode!=='idle')reset();phase=(phase+1)%3;$('time').textContent=['Day','Dusk','Dawn'][phase];fish.forEach(respawn);buildSky()};
 // ---- Minimal WebGL: vertex-colored triangles, water and sky share one program.
 const vs=`attribute vec3 aPos;attribute vec3 aNor;attribute vec4 aCol;uniform mat4 uVP;varying vec3 vPos,vNor;varying vec4 vCol;void main(){vPos=aPos;vNor=aNor;vCol=aCol;gl_Position=uVP*vec4(aPos,1.);}`;
 const fs=`precision mediump float;varying vec3 vPos,vNor;varying vec4 vCol;uniform vec3 uEye,uFog,uLight;uniform float uTick,uWater,uSky;
@@ -171,7 +191,7 @@ const landV=[];
  for(let i=0;i<cols;i++){const xa=x0+(x1-x0)*i/cols,xb=x0+(x1-x0)*(i+1)/cols,ea=shoreZ(xa)-.35,eb=shoreZ(xb)-.35;
   for(let j=0;j<rows;j++){const za=z0+(ea-z0)*j/rows,zb=z0+(ea-z0)*(j+1)/rows,zc=z0+(eb-z0)*j/rows,zd=z0+(eb-z0)*(j+1)/rows;
    const col=z=>{const t=Math.max(0,Math.min(1,(Math.min(ea,eb)-z-2.5)/3));return[sand[0]+(grassC[0]-sand[0])*t,sand[1]+(grassC[1]-sand[1])*t,sand[2]+(grassC[2]-sand[2])*t]};
-   const v=(x,z)=>[x,.18,z,0,1,0,...col(z)];
+   const v=(x,z)=>[x,.18,z,0,1,0,...col(z),1];
    landV.push(...v(xa,za),...v(xb,zc),...v(xb,zd),...v(xa,za),...v(xb,zd),...v(xa,zb))}}}
 let structV=[];
 {const S=[];const put2=(geo,m)=>put(S,geo,m);
@@ -182,23 +202,20 @@ let structV=[];
  put2(boxGeo(3.6,.14,1.9),{t:[11.7,2.75,-3],rz:-.42,c:'#5d4436'});
  put2(boxGeo(1,1.5,.2),{t:[11.3,.93,-1.68],c:'#3a2b21'});            // door
  put2(boxGeo(3,.24,5.2),{t:[-6.5,.02,1.2],rx:.2,c:'#9aa19b'});      // launch ramp
- put2(boxGeo(1.6,.08,.45),{t:[2,PIER.y+.62,12.9],c:'#a9805b'});put2(boxGeo(.1,.5,.4),{t:[1.35,PIER.y+.3,12.9],c:'#7c6248'});put2(boxGeo(.1,.5,.4),{t:[2.65,PIER.y+.3,12.9],c:'#7c6248'}); // bench at pier end
- for(const[rx,rz2,r]of[[-8,.3,.7],[-3,-.5,.55],[14.5,.4,.8]])put2(sphereGeo(8,5),{t:[rx,.05,shoreZ(rx)-1.5+rz2*4],s:[r,r*.7,r],c:'#8f939b'}); // boulders
+ put2(boxGeo(1.6,.08,.45),{t:[8,PIER.y+.62,12.9],c:'#a9805b'});put2(boxGeo(.1,.5,.4),{t:[7.35,PIER.y+.3,12.9],c:'#7c6248'});put2(boxGeo(.1,.5,.4),{t:[8.65,PIER.y+.3,12.9],c:'#7c6248'}); // bench at pier end
+ for(const{x:rx,z,r}of rocks)put2(sphereGeo(8,5),{t:[rx,.05,z],s:[r,r*.7,r],c:'#8f939b'}); // boulders
  structV=S}
 const waterV=[];waterV.push(-90,0,-8,0,1,0,1,1,1,1,90,0,-8,0,1,0,1,1,1,1,90,0,96,0,1,0,1,1,1,1,-90,0,-8,0,1,0,1,1,1,1,90,0,96,0,1,0,1,1,1,1,-90,0,96,0,1,0,1,1,1,1);
 let skyV=[];
 const phases=[{top:'#5aa9dd',hor:'#eef7f2',fog:'#dceef0',light:[-.6,.85,-.4]},
               {top:'#6e5aa0',hor:'#ffb98a',fog:'#f4c7a4',light:[-.2,.5,-.8]},
               {top:'#7fb2cf',hor:'#ffd9a8',fog:'#f4dfb6',light:[.4,.6,-.6]}];
-let phase=0;
 function buildSky(){const P=phases[phase],top=hex(P.top),hor=hex(P.hor),seg=24,rings=5,R=160;skyV=[];
  for(let r=0;r<rings;r++)for(let s=0;s<seg;s++){const t0=Math.PI*r/rings/2,t1=Math.PI*(r+1)/rings/2,p0=6.2832*s/seg,p1=6.2832*(s+1)/seg;
   const V=(t,p)=>{const x=Math.sin(t)*Math.cos(p)*R,y=Math.cos(t)*R,z=Math.sin(t)*Math.sin(p)*R,k=Math.pow(t/(Math.PI/2),.8);
    return[x,y,z,0,1,0,hor[0]+(top[0]-hor[0])*k,hor[1]+(top[1]-hor[1])*k,hor[2]+(top[2]-hor[2])*k,1]};
   skyV.push(...V(t0,p0),...V(t0,p1),...V(t1,p0),...V(t0,p1),...V(t1,p1),...V(t1,p0))}}
 buildSky();
-const trees=[];{let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
- for(let i=0;i<14;i++){const x=-30+i*4.5+rnd()*2,z=shoreZ(x)-6-rnd()*7;trees.push({x,z,s:.8+rnd()*.7,pine:i%3!==1})}}
 const trunkG=cylGeo(5,.14,.11,1.3),pineG=cylGeo(7,.95,0,2.3),blobG=sphereGeo(8,5);
 // ---- Camera.
 let W,H,VP,eye=[0,4.4,-10],camF=[0,0,1],camR=[-1,0,0];
@@ -212,10 +229,13 @@ function updateCamera(dt){const d=dirOf(),t=[ang.x-d[0]*7.2,4.4,ang.z-d[1]*7.2],
 function project(p){const m=VP;if(!m||m.length!==16)return null;const w=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15];if(w<=0)return null;
  return{x:(m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12])/w,y:(m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13])/w}}
 // ---- Update loop.
-let lastPosWrite=0,walkT=0;
-function moveStep(mx,mz,dt){const l=Math.hypot(mx,mz);if(l<1e-4)return;const nx=ang.x+mx/l*2.6*dt,nz=ang.z+mz/l*2.6*dt;
- if(walkable(nx,nz)){ang.x=nx;ang.z=nz}else if(walkable(nx,ang.z))ang.x=nx;else if(walkable(ang.x,nz))ang.z=nz;else return;
- ang.h=Math.atan2(mx,mz);walkT+=dt}
+let lastPosWrite=0,walkT=0,moving=false;
+function moveStep(mx,mz,dt){moving=false;const l=Math.hypot(mx,mz);if(l<1e-4||mode!=='idle')return;
+ const n=Math.max(1,Math.ceil(2.6*dt/.09)),dx=mx/l*2.6*dt/n,dz=mz/l*2.6*dt/n;
+ for(let i=0;i<n;i++){const x=ang.x,z=ang.z,nx=x+dx,nz=z+dz;
+ if(walkable(nx,nz)){ang.x=nx;ang.z=nz}else if(walkable(nx,z))ang.x=nx;else if(walkable(x,nz))ang.z=nz;
+ if(ang.x!==x||ang.z!==z)moving=true}
+ ang.h=Math.atan2(mx,mz);if(moving)walkT+=dt}
 function update(dt){
  let mx=0,mz=0;
  if(!log.open&&!document.hidden){
@@ -225,19 +245,22 @@ function update(dt){
  moveStep(mx,mz,dt);
  if(now-lastPosWrite>.5){lastPosWrite=now;savePos()}
  // fish
- for(const f of fish){if(f===engaged)continue;
+ for(const f of fish){if(f===engaged||f===arcFish)continue;
   if(f.state==='wander'){
    f.h+=.8*Math.sin(now*.23+f.seed)*dt;
-   const bx=f.x<-13?0:f.x>19?0:1,bz=f.z<3.5?0:f.z>13.5?0:1;
+   const bx=f.x<-13?0:f.x>19?0:1,bz=f.z<3.5?0:f.z>21?0:1;
    if(!bx||!bz){const ta=Math.atan2(3-f.x,8-f.z);f.h+=Math.atan2(Math.sin(ta-f.h),Math.cos(ta-f.h))*2*dt}
+   if(f.starter&&Math.hypot(f.x-2,f.z-4.5)>1&&f.x>-3&&f.x<6&&f.z<8){const ta=Math.atan2(2-f.x,4.5-f.z);f.h+=Math.atan2(Math.sin(ta-f.h),Math.cos(ta-f.h))*Math.min(1,4*dt)}
    const nx=f.x+Math.sin(f.h)*.35*dt,nz=f.z+Math.cos(f.h)*.35*dt;
    if(isWater(nx,nz)){f.x=nx;f.z=nz}}}
  if(engaged&&mode==='soak'){const p=floatPt(),ta=Math.atan2(p[0]-engaged.x,p[1]-engaged.z);
   engaged.h+=Math.atan2(Math.sin(ta-engaged.h),Math.cos(ta-engaged.h))*Math.min(1,6*dt);
-  engaged.x+=Math.sin(engaged.h)*engaged.speed*dt;engaged.z+=Math.cos(engaged.h)*engaged.speed*dt;
-  if(Math.hypot(engaged.x-p[0],engaged.z-p[1])<.32){nibStart=now;msg('nibble','Small taps… wait for the float to go under.','Reel in')}}
+  const nx=engaged.x+Math.sin(engaged.h)*engaged.speed*dt,nz=engaged.z+Math.cos(engaged.h)*engaged.speed*dt;
+  if(isWater(nx,nz)){engaged.x=nx;engaged.z=nz}else{engaged=null;hint.textContent='The shadow swam away. Reel in and try another spot.'}
+  if(engaged&&Math.hypot(engaged.x-p[0],engaged.z-p[1])<.32){nibStart=now;msg('nibble','Small taps… wait for the float to go under.','Reel in')}}
  const age=now-at;
  if(mode==='cast'&&age>=FLY){soak()}
+ else if(mode==='soak'&&engaged&&age>10){engaged=null;hint.textContent='The shadow swam away. Reel in and try another spot.'}
  else if(mode==='nibble'&&now-nibStart>=NIBBLE){biteStart=now;msg('bite','The float went under! Hook it!','Hook fish!');$('bite').style.display='block';if(navigator.vibrate)navigator.vibrate(60)}
  else if(mode==='bite'&&now-biteStart>WINDOW){respawn(engaged);engaged=null;landPt=null;msg('idle','It slipped away. Try again.','Cast line')}
  if(mode==='catching'&&now-arcStart>=1.15)settle();
@@ -247,10 +270,12 @@ function stick(out,a,b,r0,r1,c){const d=unit(sub(b,a)),rx=Math.acos(Math.max(-1,
  put(out,cylGeo(5,r0,r1,l),{t:a,rx,ry,c})}
 function buildSolid(){
  const out=[];
- const gy=groundY(ang.x,ang.z),h=ang.h;
+ const gy=groundY(ang.x,ang.z),h=ang.h+(mode==='caught'?Math.PI:0);
  const perp=[Math.cos(h),0,-Math.sin(h)],fwd=[Math.sin(h),0,Math.cos(h)];
+ // Ground contact and a readable front-facing portrait during the catch reveal.
+ put(out,diskGeo(16,.5),{t:[ang.x,gy+.005,ang.z],s:[.85,1,.65],c:'#536449',a:.3});
  // legs and boots
- for(const s of[-1,1]){const sw=Math.sin(walkT*6)*s*.4;
+ for(const s of[-1,1]){const sw=(moving?Math.sin(walkT*6):0)*s*.4;
   const fx=fwd[0]*sw*.18,fz=fwd[2]*sw*.18,bx=fwd[0]*sw*.55,bz=fwd[2]*sw*.55;
   put(out,cylGeo(6,.085,.07,.55),{t:[ang.x+perp[0]*s*.13+fx,gy,ang.z+perp[2]*s*.13+fz],rx:sw,c:'#483631'});
   put(out,boxGeo(.16,.1,.26),{t:[ang.x+perp[0]*s*.13+bx,gy+.05,ang.z+perp[2]*s*.13+bz],ry:h,c:'#3a2e2a'})}
@@ -260,8 +285,11 @@ function buildSolid(){
  put(out,sphereGeo(9,7),{t:[ang.x,gy+1.42,ang.z],s:[.16,.18,.17],c:'#eaa06b'});
  put(out,cylGeo(9,.3,.3,.05),{t:[ang.x,gy+1.52,ang.z],c:'#3f7d6c'});
  put(out,cylGeo(9,.18,.15,.15),{t:[ang.x,gy+1.55,ang.z],c:'#3f7d6c'});
- // arms reach forward to the hands
- const hands=[ang.x+fwd[0]*.42,gy+1.12,ang.z+fwd[2]*.42];
+ // Arms lift the landed fish toward the camera.
+ if(mode==='caught'){
+  for(const side of [-1,1])put(out,sphereGeo(6,4),{t:[ang.x+fwd[0]*.151+perp[0]*side*.053,gy+1.44,ang.z+fwd[2]*.151+perp[2]*side*.053],s:[.022,.027,.022],c:'#3a3832'});
+ }
+ const hands=[ang.x+fwd[0]*.42,gy+(mode==='caught'?1.18:1.12),ang.z+fwd[2]*.42];
  for(const s of[-1,1])stick(out,[ang.x+perp[0]*s*.28,gy+1.32,ang.z+perp[2]*s*.28],hands,.055,.045,'#e2703a');
  put(out,sphereGeo(6,4),{t:hands,s:[.06,.06,.06],c:'#eaa06b'});
  // rod: two segments; bend with tension
@@ -269,25 +297,29 @@ function buildSolid(){
  const rx1=.7+.55*tension,rx2=.12+.5*tension;
  const dirv=(rx)=>{const c=Math.cos(rx),s=Math.sin(rx);return[Math.sin(h)*s,c,Math.cos(h)*s]};
  const b1=hands,d1=dirv(rx1),mid=[b1[0]+d1[0]*.7,b1[1]+d1[1]*.7,b1[2]+d1[2]*.7],d2=dirv(rx1+rx2),tip=[mid[0]+d2[0]*.65,mid[1]+d2[1]*.65,mid[2]+d2[2]*.65];
- put(out,cylGeo(5,.02,.014,.7),{t:b1,rx:rx1,ry:h,c:'#49372c'});
- put(out,cylGeo(5,.014,.008,.65),{t:mid,rx:rx1+rx2,ry:h,c:'#6b5240'});
+ if(mode!=='caught')put(out,cylGeo(5,.02,.014,.7),{t:b1,rx:rx1,ry:h,c:'#49372c'});
+ if(mode!=='caught')put(out,cylGeo(5,.014,.008,.65),{t:mid,rx:rx1+rx2,ry:h,c:'#6b5240'});
  rodTip=tip;
  // line and float
  if(landPt){const p=floatPt(),dip=mode==='bite'?-.3:mode==='nibble'?-.12*Math.max(0,Math.sin((now-nibStart)*7))**3:0,wave=.05*Math.sin(now*2);
-  const fp=[p[0],.1+wave+dip,p[1]];
+  const t=mode==='cast'?Math.min(1,(now-at)/FLY):1;const fp=[tip[0]+(p[0]-tip[0])*t,tip[1]*(1-t)+(.1+wave+dip)*t+Math.sin(t*Math.PI)*1.4,tip[2]+(p[1]-tip[2])*t];
   ribbon(out,tip,fp,.008,'#fffce8',.9);
   put(out,sphereGeo(7,5),{t:fp,s:[.085,.085,.085],c:'#f2f2e6'});
   put(out,sphereGeo(7,5),{t:[fp[0],fp[1]+.09,fp[2]],s:[.06,.05,.06],c:'#e94432'})}
  // caught/arc fish model (W3: distinct species model follows the line to the hands)
- if(arcFish){const k=kinds[arcFish.species];let p,fh;
+ const displayFish=arcFish||heldFish;
+ if(displayFish){const k=kinds[displayFish.species];let p,fh;
   if(mode==='catching'){const t=Math.min(1,(now-arcStart)/1.15),e=t*t*(3-2*t);
    const B=[ang.x+fwd[0]*.5,gy+1.05,ang.z+fwd[2]*.5];
-   p=bez(arcStartPt,[(arcStartPt[0]+B[0])/2,gy+2.6,(arcStartPt[2]+B[2])/2],B,e);fh=arcFish.h}
-  else{p=[ang.x+fwd[0]*.5,gy+1.05,ang.z+fwd[2]*.5];fh=h}
+   p=bez(arcStartPt,[(arcStartPt[0]+B[0])/2,gy+2.6,(arcStartPt[2]+B[2])/2],B,e);fh=displayFish.h;ribbon(out,tip,p,.008,'#fffce8',.9)}
+  else{p=[ang.x+fwd[0]*.53,gy+1.18,ang.z+fwd[2]*.53];fh=h+Math.PI/2}
   const wob=reduce.matches?0:mode==='catching'?Math.sin(now*14)*.3:Math.sin(now*3)*.1;
   put(out,sphereGeo(9,7),{t:p,s:k.body,ry:fh+wob,c:k.col});
-  put(out,sphereGeo(6,4),{t:[p[0]-Math.sin(fh)*k.body[2]*1.4,p[1],p[2]-Math.cos(fh)*k.body[2]*1.4],s:[k.body[0]*.8,k.body[1]*.8,k.body[2]*.5],rz:Math.sin(now*9)*.3,c:k.col});
-  put(out,diskGeo(4,.16),{t:[p[0],p[1]+k.body[1]*.6,p[2]],ry:fh,rx:Math.PI/2,s:[k.body[0],k.body[2]*.8,1],c:'#fff0c8',a:.9})}
+  put(out,sphereGeo(6,4),{t:[p[0]-Math.sin(fh)*k.body[2]*1.12,p[1],p[2]-Math.cos(fh)*k.body[2]*1.12],s:[k.body[0]*.8,k.body[1]*.8,k.body[2]*.5],ry:fh,rz:reduce.matches?0:Math.sin(now*9)*.12,c:k.col});
+  put(out,sphereGeo(6,4),{t:[p[0],p[1]+k.body[1]*.76,p[2]],ry:fh,s:[k.body[0]*.18,k.body[1]*.65,k.body[2]*.38],c:k.col});
+  for(const side of [-1,1]){const ep=[p[0]+Math.sin(fh)*k.body[2]*.65+side*Math.cos(fh)*k.body[0]*.78,p[1]+k.body[1]*.23,p[2]+Math.cos(fh)*k.body[2]*.65-side*Math.sin(fh)*k.body[0]*.78];
+   put(out,sphereGeo(6,4),{t:ep,s:[.036,.036,.036],c:'#f7e8b2'});
+   put(out,sphereGeo(5,4),{t:[ep[0]+side*Math.cos(fh)*.024,ep[1],ep[2]-side*Math.sin(fh)*.024],s:[.018,.018,.018],c:'#283133'})}}
  return out}
 let rodTip=[0,1,0],arcStartPt=[0,0,0];
 const bez=(A,B,C,t)=>[A[0]*(1-t)*(1-t)+B[0]*2*(1-t)*t+C[0]*t*t,A[1]*(1-t)*(1-t)+B[1]*2*(1-t)*t+C[1]*t*t,A[2]*(1-t)*(1-t)+B[2]*2*(1-t)*t+C[2]*t*t];
@@ -295,12 +327,12 @@ function buildBlend(){
  const out=[];let i=0;
  for(const f of fish){if(f===arcFish)continue;
   put(out,diskGeo(10,.5),{t:[f.x,.04,f.z],ry:f.h,s:[f.shadow[0],1,f.shadow[1]],c:'#0d323d',a:.42*(f===engaged?.9:1)})}
- if(landPt){const p=floatPt();
+ if(landPt&&mode!=='cast'){const p=floatPt();
   for(let r=0;r<3;r++){const age=((now*.8+r*.33)%1);put(out,ringGeo(24,.5+age*1.6,.56+age*1.6),{t:[p[0],.05,p[1]],c:'#fffefa',a:.5*(1-age)})}}
  if(mode==='catching'&&arcStartPt){const age=Math.min(1,(now-arcStart)*2);
   for(let r=0;r<2;r++){const a2=((now*1.5+r*.5)%1);put(out,ringGeo(20,.5+a2*1.4,.56+a2*1.4),{t:[arcStartPt[0],.05,arcStartPt[2]],c:'#fffefa',a:.5*(1-a2)*(1-age)})}}
  return out}
-function draw(arr,o={}){if(!arr.length)return;gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.DYNAMIC_DRAW);
+function draw(arr,o={}){if(!arr.length)return;if(arr.length%30)throw Error('Invalid triangle buffer stride: '+arr.length);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.DYNAMIC_DRAW);
  gl.vertexAttribPointer(A[0],3,gl.FLOAT,false,40,0);gl.vertexAttribPointer(A[1],3,gl.FLOAT,false,40,12);gl.vertexAttribPointer(A[2],4,gl.FLOAT,false,40,24);
  gl.uniform1f(U.uWater,o.water?1:0);gl.uniform1f(U.uSky,o.sky?1:0);gl.drawArrays(gl.TRIANGLES,0,arr.length/10)}
 let lastMs=0,dtAvg=.016,fps=0,fpsN=0,fpsT=0;
@@ -317,6 +349,10 @@ function frame(ms){requestAnimationFrame(frame);
  gl.uniformMatrix4fv(U.uVP,false,VP&&VP.length===16?VP:new Float32Array(16));gl.uniform3fv(U.uEye,eye);gl.uniform1f(U.uTick,now);gl.uniform3fv(U.uFog,hex(P.fog));gl.uniform3fv(U.uLight,new Float32Array(P.light));
  draw(skyV,{sky:1});
  const treesV=[];for(let i2=0;i2<trees.length;i2++){const t2=trees[i2];
+  // Omit foreground trees that would cover the angler, water or casting UI.
+  const vx=ang.x-eye[0],vz=ang.z-eye[2],l2=vx*vx+vz*vz;
+  const u=((t2.x-eye[0])*vx+(t2.z-eye[2])*vz)/Math.max(.001,l2);
+  if(u>-.25&&u<1.05&&Math.hypot(t2.x-eye[0]-u*vx,t2.z-eye[2]-u*vz)<2.2*t2.s)continue;
   put(treesV,trunkG,{t:[t2.x,groundY(t2.x,t2.z),t2.z],s:[t2.s,t2.s,t2.s],c:'#785338'});
   const sway=reduce.matches?0:.05*Math.sin(now*.8+i2);
   if(t2.pine)put(treesV,pineG,{t:[t2.x,groundY(t2.x,t2.z)+1.2*t2.s,t2.z],rz:sway,s:[t2.s,t2.s,t2.s],c:i2%2?'#246859':'#44864c'});
@@ -330,7 +366,7 @@ function frame(ms){requestAnimationFrame(frame);
   if(p&&Math.abs(p.x)<1&&Math.abs(p.y)<1){$('bite').style.display='block';$('bite').style.left=((p.x+1)/2*W-8)+'px';$('bite').style.top=((1-(p.y+1)/2)*H-44)+'px'}else $('bite').style.display='none'}
 }
 msg('idle','Drag or use the arrow keys to walk. Cast toward a shadow.','Cast line');
-updateCamera(0);
+updateCamera(1);
 requestAnimationFrame(frame);
 // ---- Journal and stickers, shared behavior with the stationary build.
 const artwork={'black crappie':'crappie','walleye':'walleye'};
@@ -384,5 +420,8 @@ window.game={
  get reducedMotion(){return reduce.matches},
  get fps(){return fps},get dtAvg(){return dtAvg},
  anglerVisible(){const p=project([ang.x,groundY(ang.x,ang.z)+.9,ang.z]);return!!p&&Math.abs(p.x)<.95&&Math.abs(p.y)<.95},
+ terrainVertices:()=>landV.length/10,
+ heldSpecies:()=>heldFish?.species||null,
+ speciesPool:()=>pool().map(([n])=>n),
  onPier:()=>onPier(ang.x,ang.z)};
 </script></body></html>

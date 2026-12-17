@@ -35,7 +35,7 @@ def dist(a, b):
     return ((a['x'] - b['x']) ** 2 + (a['z'] - b['z']) ** 2) ** .5
 
 with sync_playwright() as p:
-    b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader'])
+    b = p.chromium.launch(executable_path=os.getenv('CHROME_BIN'), args=['--use-gl=angle', '--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     t = b.new_page(viewport={'width': 390, 'height': 844})
     errors = []
     t.on('pageerror', lambda e: errors.append(str(e)))
@@ -43,6 +43,13 @@ with sync_playwright() as p:
     t.goto(URL)
     wait(t, 'window.game && game.mode==="idle"')
     wait(t, 'game.anglerVisible()')  # first rendered frame
+    assert t.evaluate('game.terrainVertices()') == 40*22*6
+    assert t.evaluate('game.speciesPool().length') == 11
+    assert t.evaluate('game.speciesPool().every(n=>Object.hasOwn(kinds,n))')
+    assert t.evaluate('new Set(Array.from({length:2000},()=>rollSpecies())).size') == 11
+    assert not t.evaluate('game.walkable(11.3,-3)'), 'boathouse collision missing'
+    assert not t.evaluate('game.walkable(8,12.9)'), 'bench collision missing'
+    assert not t.evaluate('game.walkable(-3,shoreZ(-3)-3.5)'), 'boulder collision missing'
     print('fps', t.evaluate('game.fps'))
 
     # ---------- W1 · Explore on foot ----------
@@ -207,7 +214,7 @@ with sync_playwright() as p:
     assert t.evaluate('game.mode') == 'idle'
 
     # ---------- W3 · Reduced motion ----------
-    b2 = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader'])
+    b2 = p.chromium.launch(executable_path=os.getenv('CHROME_BIN'), args=['--use-gl=angle', '--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     c2 = b2.new_context(reduced_motion='reduce', viewport={'width': 390, 'height': 844})
     r = c2.new_page()
     rerrors = []
@@ -229,15 +236,37 @@ with sync_playwright() as p:
     act(r)  # hook: reduced motion skips the arc, still reveals the catch
     wait(r, 'game.mode==="caught"')
     assert r.evaluate('document.querySelectorAll("#prize .badge").length') >= 1, 'no still reveal'
+    assert r.evaluate('game.heldSpecies()') is not None, 'no held catch model'
     assert rerrors == [], rerrors
     c2.close()
     b2.close()
 
+    # Fresh-player end-to-end catch without teleporting or placing fish.
+    fresh = b.new_context(reduced_motion='reduce', viewport={'width':390,'height':844})
+    newbie = fresh.new_page()
+    newbie.goto(URL)
+    wait(newbie, 'window.game && game.mode==="idle"')
+    act(newbie)
+    wait(newbie, 'game.mode==="bite"')
+    act(newbie)
+    wait(newbie, 'game.mode==="caught"')
+    assert newbie.evaluate('Object.values(game.record()).reduce((a,b)=>a+b,0)') == 1
+    assert newbie.evaluate('game.heldSpecies()') is not None
+    newbie.click('#book')
+    assert newbie.locator('#list figure').count() == 1
+    fresh.close()
+
     # ---------- Integration with the preserved build ----------
-    b3 = p.chromium.launch()
+    b3 = p.chromium.launch(executable_path=os.getenv('CHROME_BIN'))
     g = b3.new_page(viewport={'width': 390, 'height': 844})
     g.goto(Path('fishing-game/index.html').resolve().as_uri() + '?lake=11020300', wait_until='domcontentloaded')
     g.wait_for_url('**/stationary.html?lake=11020300', timeout=10000)
+    g.select_option('#lake','27013300')
+    g.click('#walkable')
+    g.wait_for_url('**/index.html?lake=27013300')
+    g.select_option('#place','69037800')
+    g.wait_for_url('**/stationary.html?lake=69037800')
+    assert g.locator('#lake').input_value() == '69037800'
     g.close()
     b3.close()
 

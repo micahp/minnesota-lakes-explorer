@@ -5,7 +5,7 @@
 #log{width:min(490px,94vw);max-height:85dvh}#log h2{font-size:22px;margin-right:60px}#list>small:first-child{letter-spacing:1.4px;font-size:11px;font-weight:800;color:#547569}#list section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}figure{margin:0;background:#f1ebd4;padding:8px;border-radius:17px;text-align:center}figcaption{font-size:14px;margin:6px 0 2px}.badge{display:grid;place-items:center;aspect-ratio:1.65;background:#d8e8d5;border-radius:12px;overflow:hidden}.badge>*{width:100%;height:100%;object-fit:contain;position:static;filter:drop-shadow(0 3px 2px #27493333)}#prize{position:fixed;top:20%;right:8%;width:min(32vw,175px);pointer-events:none;transform:rotate(5deg);border-radius:17px;overflow:hidden;box-shadow:0 4px 12px #13474540}#prize:empty{display:none}#prize .badge{border:4px solid ivory}@media(prefers-reduced-motion:no-preference){#prize .badge{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.45)}to{transform:scale(1)}}}
 </style>
 <canvas id="c" aria-label="Tap a swimming shadow to cast"></canvas>
-<div id="prize" aria-hidden="true"></div><header><select id="lake" aria-label="Lake"></select><button id="time">Day</button><button id="book">Journal</button></header>
+<div id="prize" aria-hidden="true"></div><header><select id="lake" aria-label="Lake"></select><button id="time">Day</button><button id="book">Journal</button><button id="walkable" hidden>3D shore</button></header>
 <footer><div id="hint" role="status"></div><button id="act">Cast line</button></footer>
 <dialog id="log"><button id="closeLog">Close</button><div id="list"></div></dialog>
 <script>
@@ -115,7 +115,9 @@ function frame(ms){
 }
 canvas.onclick=e=>{if(mode!=='idle')return press();let dist=f=>Math.hypot(e.clientX-f.px,e.clientY-f.py),near=fish.slice().sort((a,b)=>dist(a)-dist(b))[0];if(dist(near)<Math.max(52,55*S))press(near);else hint.textContent='Aim closer to a moving shadow'};
 act.onclick=()=>press();onkeydown=e=>{if(e.code==='Space'&&!log.open&&!e.repeat&&![sel,$('book'),$('time')].includes(e.target)){e.preventDefault();press()}};
-sel.onchange=()=>{resize();reset()};$('time').onclick=()=>{phase=(phase+1)%3;$('time').textContent=['Day','Dusk','Dawn'][phase];resize();reset(phase?'Changing light brings different bites.':'Tap a shadow to cast')};
+function syncShoreLink(){$('walkable').hidden=sel.value!=='27013300'}
+syncShoreLink();$('walkable').onclick=()=>location.href='index.html?lake=27013300';
+sel.onchange=()=>{resize();reset();syncShoreLink()};$('time').onclick=()=>{phase=(phase+1)%3;$('time').textContent=['Day','Dusk','Dawn'][phase];resize();reset(phase?'Changing light brings different bites.':'Tap a shadow to cast')};
 const artwork={'black crappie':'crappie','walleye':'walleye'};
 function sticker(name){
  const badge=document.createElement('div');

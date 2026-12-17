@@ -92,3 +92,25 @@ Feature: Discover a lake through virtual fishing
     When I land a new species
     Then a still catch portrait and sticker replace camera movement
     And I may inspect the entry or cast again at my own pace
+
+  @W1
+  Scenario: Solid landmarks are not walkable
+    Given I am walking the Minnetonka shore
+    When I approach the boathouse, a boulder or the pier bench
+    Then my body cannot enter that obstacle
+    And I can walk around it on valid ground
+
+  @W2
+  Scenario: Discover any supported local fish
+    Given the full curated Minnetonka survey pool is available
+    When a landed fish is replaced by a new shadow
+    Then the replacement species is drawn from the positive survey counts
+    And its name remains hidden until landed
+
+  @W4
+  Scenario: Navigate between 3D and stationary shores
+    Given I am at the 3D Minnetonka shore
+    When I choose another launch lake
+    Then its stationary fishing experience opens
+    And I can return to Minnetonka and choose the 3D shore
+    And my virtual journal remains lake-specific

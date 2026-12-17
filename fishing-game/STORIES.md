@@ -11,7 +11,7 @@ The first trip succeeds when a new player can choose a shore, find a fish by wat
 
 The five launch waters use the new album. The legacy dock is separate. Existing demo illustrations in react-demo/public/fish-catch-pics are reused byte-for-byte for walleye and crappie (mapped provisionally to black crappie). The spotted pink-striped trout illustration needs identification before use. Other entries use temporary rendered badges. Approve species identification, transparent sticker art and distribution rights before calling this a final art set. Never show an unrelated species as a fallback.
 
-## Next playable milestone · 3D shore
+## Current playable milestone · 3D shore
 
 - **W1 · Explore on foot.** As a new player, I can steer a rounded 3D angler by dragging or using keys, stop on release, and follow the beach onto a dock. The camera keeps the angler and likely casting area in view. Shore, props and water constrain walking. Movement and casting have distinct inputs. Start within one cast of a visible target.
 - **W2 · Read the water.** As an angler, I use drifting shadows, ripples and direction to aim. Wind moves branches and water independently from bites. A nearby fish turns and swims toward the landing point. Distant casts stay empty and can be retrieved. Nibbles leave the float visible. A full dip has visual and optional sound or haptic cues. Muted play remains viable.
@@ -20,7 +20,7 @@ The five launch waters use the new album. The legacy dock is separate. Existing 
 
 ## Acceptance and decisions
 
-See shore.feature. Scenarios are product requirements. The Python browser smoke test covers a subset of J1–J4. W1–W4 require a future renderer and device tests. Preserve the current build for comparison. Start with one walkable shore and two contrasting fish. Expand to all five only after the loop works.
+See shore.feature. Scenarios are product requirements. The Python browser smoke test covers a subset of J1–J4. The 3D browser suite covers W1–W4 on Minnetonka, including geometry, collisions, hidden species and navigation. Physical device testing remains outstanding. Keep the stationary build for comparison and expand the walkable environments only after usability testing.
 
 For the first moderated test, ask five new players to land one fish and show it in their journal without coaching. Target four successes within two minutes, zero names leaked before landing and zero duplicate saves. Compare with the current stationary build. Record misses due to aiming versus timing, mistaken taps while walking, and whether a player chooses another cast. On a target iPhone check portrait and landscape, silent mode, reduced motion, background/resume, and a sustained 30 fps during a five-minute walk and cast. These are proposed targets, not measured results. If walking interferes with catching, keep a stationary cast option and revise movement before adding scenery.
 
