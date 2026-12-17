@@ -2,7 +2,7 @@
 
 ![Chromium gameplay](shore.png)
 
-Open index.html directly in a browser or serve the repository root with `python -m http.server 8000` and visit /fishing-game/. [Portrait capture](portrait.png). The original WebGL dock lives in dock.html. Other lake IDs still route to that experience and require its generated catalog. The five launch waters work offline as a single file.
+Open index.html directly in a browser or serve the repository root with `python -m http.server 8000` and visit /fishing-game/. [Portrait capture](portrait.png). The original WebGL dock lives in dock.html. Other lake IDs still route to that experience and require its generated catalog. Keep stickers/ beside index.html for original art. Missing images use temporary illustrated badges. See [player stories](STORIES.md) and [acceptance scenarios](shore.feature).
 
 Tap a moving shadow or cast at the middle fish with the button. Wait past the small dips and tap when the bobber disappears. Early pulls and late taps lose the fish. Change waters or light to reroll the three encounters. The local journal counts discoveries separately by lake and species. The game writes no physical observations, tokens or wallet records. Switching lakes or light ends a cast.
 
