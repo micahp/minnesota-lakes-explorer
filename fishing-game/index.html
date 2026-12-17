@@ -48,9 +48,9 @@ function spawnFish(f){const sp=rollSpecies(),k=kinds[sp];return Object.assign({s
 function respawn(f){f.x=-13+Math.random()*32;f.z=3.5+Math.random()*9.5;f.h=Math.random()*6.28;f.state='wander'}
 // ---- Fishing state machine: idle → cast → soak → nibble → bite → catching → caught.
 let mode='idle',at=0,now=0,landPt=null,engaged=null,nibStart=0,biteStart=0,arcStart=0,arcFish=null;
-const msg=(m,s,b)=>{mode=m;at=now;$('prize').replaceChildren();if(m!=='bite')$('bite').style.display='none';hint.textContent=s;act.textContent=b};
+const msg=(m,s,b)=>{mode=m;at=now;if(m!=='bite')$('bite').style.display='none';hint.textContent=s;act.textContent=b};
 function floatPt(){return landPt?[landPt[0],landPt[1]]:null}
-function cast(){
+function cast(){$('prize').replaceChildren();
  const d=dirOf(),lx=ang.x+d[0]*CAST_DIST,lz=ang.z+d[1]*CAST_DIST;
  if(!isWater(lx,lz)){hint.textContent='Face the water, then cast.';return}
  landPt=[lx,lz];engaged=null;
@@ -74,7 +74,7 @@ function settle(){
  msg('caught',(first?'First catch here! ':'Caught ')+title(arcFish.species)+' · × '+record[LAKE+'-'+arcFish.species]+(saved?'':' · Session only'),'Cast again');
  respawn(arcFish);arcFish=null;
 }
-function reset(){msg('idle','Drag or use the arrow keys to walk.','Cast line');landPt=null;engaged=null}
+function reset(){$('prize').replaceChildren();msg('idle','Drag or use the arrow keys to walk.','Cast line');landPt=null;engaged=null}
 function action(){
  if(mode==='idle')cast();
  else if(mode==='cast')soak();
@@ -207,9 +207,9 @@ onresize=resize;resize();
 function updateCamera(dt){const d=dirOf(),t=[ang.x-d[0]*7.2,4.4,ang.z-d[1]*7.2],k=Math.min(1,5*dt);
  eye=[eye[0]+(t[0]-eye[0])*k,eye[1]+(t[1]-eye[1])*k,eye[2]+(t[2]-eye[2])*k];
  const look=[ang.x+d[0]*5,.8,ang.z+d[1]*5];
- camF=unit([look[0]-eye[0],0,look[2]-eye[2]]);camR=unit(cross(camF,[0,1,0]));
+ camF=unit([look[0]-eye[0],0,look[2]-eye[2]]);camR=unit(cross([0,1,0],camF));
  VP=mul(persp(.9,W/H,.1,500),lookA(eye,look))}
-function project(p){const m=VP;if(!m)return null;const w=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15];if(w<=0)return null;
+function project(p){const m=VP;if(!m||m.length!==16)return null;const w=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15];if(w<=0)return null;
  return{x:(m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12])/w,y:(m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13])/w}}
 // ---- Update loop.
 let lastPosWrite=0,walkT=0;
@@ -314,7 +314,7 @@ function frame(ms){requestAnimationFrame(frame);
  dtAvg=dtAvg*.9+dt*.1;fpsN++;if(ms-fpsT>1000){fps=Math.round(fpsN*1000/(ms-fpsT));fpsN=0;fpsT=ms}
  const P=phases[phase];
  gl.clearColor(...hex(P.hor),1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- gl.uniformMatrix4fv(U.uVP,false,VP);gl.uniform3fv(U.uEye,eye);gl.uniform1f(U.uTick,now);gl.uniform3fv(U.uFog,hex(P.fog));gl.uniform3fv(U.uLight,new Float32Array(P.light));
+ gl.uniformMatrix4fv(U.uVP,false,VP&&VP.length===16?VP:new Float32Array(16));gl.uniform3fv(U.uEye,eye);gl.uniform1f(U.uTick,now);gl.uniform3fv(U.uFog,hex(P.fog));gl.uniform3fv(U.uLight,new Float32Array(P.light));
  draw(skyV,{sky:1});
  const treesV=[];for(let i2=0;i2<trees.length;i2++){const t2=trees[i2];
   put(treesV,trunkG,{t:[t2.x,groundY(t2.x,t2.z),t2.z],s:[t2.s,t2.s,t2.s],c:'#785338'});
@@ -330,6 +330,7 @@ function frame(ms){requestAnimationFrame(frame);
   if(p&&Math.abs(p.x)<1&&Math.abs(p.y)<1){$('bite').style.display='block';$('bite').style.left=((p.x+1)/2*W-8)+'px';$('bite').style.top=((1-(p.y+1)/2)*H-44)+'px'}else $('bite').style.display='none'}
 }
 msg('idle','Drag or use the arrow keys to walk. Cast toward a shadow.','Cast line');
+updateCamera(0);
 requestAnimationFrame(frame);
 // ---- Journal and stickers, shared behavior with the stationary build.
 const artwork={'black crappie':'crappie','walleye':'walleye'};
