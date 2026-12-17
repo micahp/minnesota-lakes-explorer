@@ -1,179 +1,387 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Northwoods · Minnesota Lakes</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Northwoods · Lake Minnetonka Regional Park</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#78c9cf;color:#234940;font:600 16px system-ui,sans-serif}canvas{width:100%;height:100%;position:fixed;touch-action:none}header,footer{position:fixed;display:flex;align-items:center;gap:9px;left:4%;right:4%;pointer-events:none}header{top:max(18px,env(safe-area-inset-top))}footer{bottom:max(22px,env(safe-area-inset-bottom));flex-direction:column}button,select,dialog{color:inherit;font:inherit;background:#fffae7;border:none;border-radius:26px;padding:12px 17px;box-shadow:0 4px 0 #173d4930;cursor:pointer;pointer-events:auto}select{max-width:53vw;text-overflow:ellipsis}#book{margin-left:auto}#act{font-size:19px;padding:15px 36px;background:#ffcf55;border:3px solid #fff6cc;color:#49351a;min-width:180px}#hint{color:white;text-shadow:0 1px 5px #002f47,0 1px 3px #002f47;text-align:center;font-size:15px}dialog{width:min(430px,92vw);max-height:78dvh;cursor:auto;padding:22px}dialog::backdrop{background:#14374266}dialog button{float:right;background:#e4edcf}h2{margin:6px 0}small{font-weight:500}article{padding:11px 0;border-bottom:1px solid #dce4cd;display:flex;justify-content:space-between;font-size:14px}#act:active{transform:translateY(3px)}@media(max-width:510px){header{left:3%;right:3%;gap:5px}header>*{font-size:13px;padding:12px 9px}#hint{font-size:14px}}
-#log{width:min(490px,94vw);max-height:85dvh}#log h2{font-size:22px;margin-right:60px}#list>small:first-child{letter-spacing:1.4px;font-size:11px;font-weight:800;color:#547569}#list section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}figure{margin:0;background:#f1ebd4;padding:8px;border-radius:17px;text-align:center}figcaption{font-size:14px;margin:6px 0 2px}.badge{display:grid;place-items:center;aspect-ratio:1.65;background:#d8e8d5;border-radius:12px;overflow:hidden}.badge>*{width:100%;height:100%;object-fit:contain;position:static;filter:drop-shadow(0 3px 2px #27493333)}#prize{position:fixed;top:20%;right:8%;width:min(32vw,175px);pointer-events:none;transform:rotate(5deg);border-radius:17px;overflow:hidden;box-shadow:0 4px 12px #13474540}#prize:empty{display:none}#prize .badge{border:4px solid ivory}@media(prefers-reduced-motion:no-preference){#prize .badge{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.45)}to{transform:scale(1)}}}
-</style>
-<canvas id="c" aria-label="Tap a swimming shadow to cast"></canvas>
-<div id="prize" aria-hidden="true"></div><header><select id="lake" aria-label="Lake"></select><button id="time">Day</button><button id="book">Journal</button></header>
+*{box-sizing:border-box}body{margin:0;background:#9fd3de;color:#234940;font:600 16px system-ui,sans-serif}canvas{width:100%;height:100%;position:fixed;touch-action:none}header,footer{position:fixed;display:flex;align-items:center;gap:9px;left:4%;right:4%;pointer-events:none}header{top:max(18px,env(safe-area-inset-top))}footer{bottom:max(22px,env(safe-area-inset-bottom));flex-direction:column}button,select,dialog{color:inherit;font:inherit;background:#fffae7;border:none;border-radius:26px;padding:12px 17px;box-shadow:0 4px 0 #173d4930;cursor:pointer;pointer-events:auto}#act{font-size:19px;padding:15px 36px;background:#ffcf55;border:3px solid #fff6cc;color:#49351a;min-width:180px}#hint{color:white;text-shadow:0 1px 5px #002f47,0 1px 3px #002f47;text-align:center;font-size:15px}dialog{width:min(430px,92vw);max-height:78dvh;cursor:auto;padding:22px}dialog::backdrop{background:#14374266}dialog button{float:right;background:#e4edcf}h2{margin:6px 0}small{font-weight:500}article{padding:11px 0;border-bottom:1px solid #dce4cd;display:flex;justify-content:space-between;font-size:14px}#act:active{transform:translateY(3px)}@media(max-width:510px){header{left:3%;right:3%;gap:5px}header>*{font-size:13px;padding:12px 9px}#hint{font-size:14px}}
+#log{width:min(490px,94vw);max-height:85dvh}#log h2{font-size:22px;margin-right:60px}#list>small:first-child{letter-spacing:1.4px;font-size:11px;font-weight:800;color:#547569}#list section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}figure{margin:0;background:#f1ebd4;padding:8px;border-radius:17px;text-align:center}figcaption{font-size:14px;margin:6px 0 2px}.badge{display:grid;place-items:center;aspect-ratio:1.65;background:#d8e8d5;border-radius:12px;overflow:hidden}.badge>*{width:100%;height:100%;object-fit:contain;position:static;filter:drop-shadow(0 3px 2px #27493333)}
+#prize{position:fixed;top:20%;right:8%;width:min(32vw,175px);pointer-events:none;transform:rotate(5deg);border-radius:17px;overflow:hidden;box-shadow:0 4px 12px #13474540}#prize:empty{display:none}#prize .badge{border:4px solid ivory}@media(prefers-reduced-motion:no-preference){#prize .badge{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.45)}to{transform:scale(1)}}}
+#bite{position:fixed;display:none;color:#fff;font:900 34px system-ui;text-shadow:0 2px 6px #002f47,0 0 3px #002f47;pointer-events:none}#place{font-weight:800;letter-spacing:.4px}
+</style></head><body>
+<canvas id="c" aria-label="Walkable shore at Lake Minnetonka Regional Park. Drag or use arrow keys to walk; cast toward a shadow"></canvas>
+<div id="bite">!</div><div id="prize" aria-hidden="true"></div>
+<header><button id="place">Lake Minnetonka · Regional Park</button><button id="time" aria-label="Light">Day</button><button id="book">Journal</button></header>
 <footer><div id="hint" role="status"></div><button id="act">Cast line</button></footer>
 <dialog id="log"><button id="closeLog">Close</button><div id="list"></div></dialog>
 <script>
-const waters={"27013300": {"name": "Lake Minnetonka", "counts": {"bluegill": 38488, "yellow perch": 4471, "northern pike": 3956, "bluntnose minnow": 2992, "black crappie": 1751, "largemouth bass": 1394, "brook silverside": 1356, "hybrid sunfish": 1350, "pumpkinseed": 1343, "walleye": 1185, "yellow bullhead": 1156, "green sunfish": 876, "spotfin shiner": 582, "rock bass": 578, "blackchin shiner": 501, "black bullhead": 279, "blacknose shiner": 264, "common carp": 261, "golden shiner": 211, "bowfin (dogfish)": 118, "brown bullhead": 114, "pugnose shiner": 111, "banded killifish": 106, "Johnny darter": 102, "smallmouth bass": 57, "Iowa darter": 56, "white sucker": 43, "central mudminnow": 36, "white crappie": 26, "muskellunge": 24, "spottail shiner": 23, "tadpole madtom": 11, "least darter": 7, "fathead minnow": 6, "common shiner": 3, "brook stickleback": 2, "fantail darter": 1}, "period": "1997–2022"}, "16000100": {"name": "Lake Superior", "counts": {"lake trout": 46329, "coho salmon": 2354, "pink salmon": 1629, "chinook salmon": 633}, "creel": true, "period": "2024"}, "69037800": {"name": "Lake Vermilion", "counts": {"yellow perch": 100460, "bluegill": 32558, "walleye": 18067, "tullibee (cisco)": 6480, "white sucker": 6187, "smallmouth bass": 6064, "black crappie": 3380, "largemouth bass": 2673, "rock bass": 1681, "pumpkinseed": 1640, "northern pike": 1530, "brown bullhead": 1162, "logperch": 574, "Iowa darter": 532, "minnows": 502, "muskellunge": 479, "bluntnose minnow": 442, "Johnny darter": 293, "blacknose shiner": 149, "unknown fish one": 144, "golden shiner": 127, "cisco species": 125, "trout-perch": 104, "mimic shiner": 90, "hybrid sunfish": 73, "lake whitefish": 24, "burbot": 13, "blackchin shiner": 7, "common shiner": 5, "spottail shiner": 5, "finescale dace": 4, "ninespine stickleback": 4, "tadpole madtom": 4, "green sunfish": 2, "fathead minnow": 2, "darters": 2, "sculpin": 2, "blackside darter": 1}, "period": "1981–2022"}, "11020300": {"name": "Leech Lake", "counts": {"yellow perch": 296407, "mimic shiner": 167262, "walleye": 25766, "spottail shiner": 11656, "trout-perch": 6990, "tullibee (cisco)": 5494, "northern pike": 5188, "logperch": 3759, "bluntnose minnow": 3476, "white sucker": 3299, "bluegill": 2900, "largemouth bass": 2741, "black bullhead": 2716, "Johnny darter": 1708, "rock bass": 1548, "smallmouth bass": 1450, "yellow bullhead": 1418, "bigmouth shiner": 1395, "brown bullhead": 1267, "spotfin shiner": 1141, "pumpkinseed": 1067, "black crappie": 940, "burbot": 443, "longnose dace": 282, "tadpole madtom": 282, "Iowa darter": 121, "common shiner": 97, "shiners": 88, "bowfin (dogfish)": 78, "sand shiner": 68, "muskellunge": 64, "central mudminnow": 58, "lake whitefish": 33, "emerald shiner": 29, "hybrid sunfish": 15, "fathead minnow": 8, "banded killifish": 7, "golden shiner": 6, "cisco species": 4, "mottled sculpin": 3, "brook stickleback": 3, "blacknose shiner": 2, "shorthead redhorse": 1, "finescale dace": 1, "northern redbelly dace": 1}, "period": "1986–2022"}, "48000200": {"name": "Mille Lacs Lake", "counts": {"yellow perch": 229891, "walleye": 43481, "tullibee (cisco)": 31482, "spottail shiner": 26090, "mimic shiner": 4034, "northern pike": 3977, "smallmouth bass": 3227, "white sucker": 2156, "rock bass": 1461, "black crappie": 1097, "bluegill": 781, "logperch": 689, "trout-perch": 531, "muskellunge": 407, "largemouth bass": 369, "Johnny darter": 268, "bluntnose minnow": 197, "burbot": 183, "bullheads": 169, "pumpkinseed": 138, "yellow bullhead": 87, "bowfin (dogfish)": 81, "brown bullhead": 71, "black bullhead": 41, "hybrid sunfish": 24, "mottled sculpin": 24, "common carp": 21, "brook silverside": 20, "golden shiner": 19, "tadpole madtom": 12, "common shiner": 11, "Iowa darter": 5, "shorthead redhorse": 3, "longnose dace": 2, "slimy sculpin": 2, "green sunfish": 1, "fathead minnow": 1}, "period": "1986–2022"}};
-const $=id=>document.getElementById(id),canvas=$('c'),g=canvas.getContext('2d'),sel=$('lake'),act=$('act'),hint=$('hint'),log=$('log');
-const order=['27013300','16000100','69037800','11020300','48000200'];
-for(const id of order)sel.add(new Option(waters[id].name,id));
-const q=new URLSearchParams(location.search).get('lake');
-if(q && !order.includes(q.padStart(8,'0'))) location.replace('dock.html'+location.search);
-sel.value=q&&order.includes(q.padStart(8,'0'))?q.padStart(8,'0'):order[0];
-let W,H,S,X,Y,sky,phase=0,fish=[],mode='idle',at=0,target,bite,now=0,record={},saved=true;
-try{record=JSON.parse(localStorage.getItem('northwoods-virtual-v2')||'{}')||{}}catch{}
-const pi=Math.PI,sin=Math.sin,cos=Math.cos,rand=Math.random;
-function oval(x,y,w,h,col){g.fillStyle=col;g.beginPath();g.ellipse(x,y,w,h,0,0,2*pi);g.fill()}
-function path(p,col,width=0){g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);if(width){g.strokeStyle=col;g.lineWidth=width;g.stroke()}else{g.fillStyle=col;g.fill()}}
-function grad(y,z,...colors){let a=g.createLinearGradient(0,y,0,z);colors.forEach((v,i)=>a.addColorStop(i/(colors.length-1),v));return a}
-function fill(x,y,w,h,col){g.fillStyle=col;g.fillRect(x,y,w,h)}
-function round(x,y,w,h,r,col){g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=col;g.fill()}
-function tree(x,y,s,pine){
- fill(x-s*.055,y-s*.64,s*.11,s*.64,'#785338');
- for(let i=0;i<3;i++){let h=y-s*(.26+i*.2),r=s*(.36-i*.055),c=['#246859','#44864c','#81b94e'][i];
- if(pine)path([x-r,h,x,h-s*.54,x+r,h],c);
- else{oval(x,h,r,r*.8,c);oval(x-r*.36,h-r*.28,r*.61,r*.6,c)}}
-}
-function shore(x){return H*.45+H*.13*sin(2.8*x/W+.36)-H*.43*(x/W)**2-H*.122*(Math.max(0,x/W-.48)/.17)**3}
-function coast(d,col){let p=[0,0,W,0];for(let x=W;x>=-5;x-=4)p.push(x,shore(x)+d);path(p,col)}
-function landscape(){
- let k=sel.selectedIndex;
- fill(0,0,W,H,grad(0,H*.32,['#74d4ff','#ffac7f','#ab9bed'][phase],['#fffbd3','#ffe7a7','#ffbf99'][phase]));
- oval(W*.72,H*.14,28*S,28*S,'#fffac8');
- for(let i=0;i<5;i++)for(let j=0;j<4;j++)oval(W*(i*.27-.09)+j*22*S,H*(.15+.035*sin(i*5))-sin(j)*8*S,(24+j*4)*S,12*S,'#ffffff9c');
- for(let i=0;i<45;i++)oval(W*i/43,H*.26,W*.075,H*(.03+.035*(1+sin(i*.4+k))),'#73a69a');
- fill(0,H*.255,W,H,grad(.25*H,H,['#7be2da','#7dcadd','#6bd2cb','#93dbba','#80cfdd'][k],['#2874af','#26528f','#176d91','#227f88','#2460a2'][k]));
- // A curved point of land with scalloped shallows
- for(let j=4;j>0;j--){let p=[0,H*.258,W*.65,H*.258];for(let x=W*.65;x>=-4;x-=3)p.push(x,shore(x)+j*7*S*(1-x/(W*.65)));path(p,['','#fff6c3','#fffde6','#91e6cd','#88e1c5aa'][j])}
- let p=[0,H*.255,W*.65,H*.255];for(let x=W*.65;x>=-3;x-=3)p.push(x,shore(x));path(p,grad(H*.25,H*.59,'#ffeca2','#ecc27a'));
- for(let i=0;i<220;i++){let x=W*.63*(sin(i*77)*.5+.5),y=H*.27+(shore(x)-H*.27)*(.5+.48*cos(i*62));oval(x,y,1.8*S,.9*S,i%2?'#fff0b0':'#ca9b5044')}
- oval(W*.13,H*.282,W*.32,H*.06,'#96c85e');
- for(let i=0;i<12;i++)tree((i-.5)*W*.034,H*(.29+.018*sin(i)),S*(50+40*(1+sin(i*56+k))),k===1||k===2||i%3===1);
- if(k===0||k===2){let x=W*.12,y=H*.31;g.save();g.translate(x,y);g.scale(S,S);fill(-35,-37,70,37,k?'#b77044':'#dc6850');path([-44,-35,0,-65,44,-35],'#554746');fill(-9,-25,17,25,'#603c31');for(let j of [-26,17])fill(j,-26,11,12,'#ffe393');g.restore()}
- if(k===1||k===4){g.save();g.translate(W*.82,H*.264);g.scale(S*.72,S*.72);oval(0,0,54,8,'#67726e');if(k===1){path([-13,0,-8,-61,8,-61,13,0],'#fff2d2');fill(-9,-56,18,13,'#c7583f');fill(-8,-73,16,12,'#fff685');path([-15,-73,0,-87,15,-73],'#ab4534')}else{path([-37,-12,37,-12,22,0,-20,0],'#a55130');path([0,-66,-28,-17,0,-17],'#fff4cd');path([5,-60,5,-17,29,-17],'#ff9b52')}g.restore()}
- if(k===0||k===4){for(let i=0;i<10;i++){let x=W*.46+i*12*S,y=H*.431+i*3*S;fill(x,y,12*S,24*S,'#965e3e');fill(x,y,11*S,18*S,'#e8a361');if(i%4===0)for(let a of [0,20]){fill(x,y+(a-10)*S,7*S,23*S,'#82553c');oval(x+3*S,y+(a-10)*S,4*S,2*S,'#ffce89')}}}
- for(let i=0;i<10;i++){let x=.055*W+sin(17*i)*W*.061,y=H*(.51+.05*cos(i));oval(x,y,16*S,8*S,'#758585');oval(x-3*S,y-3*S,11*S,5*S,'#a3ad9f');if(k===3||k===2){path([x,y,x+6*S,y-48*S],'#669340',3*S);oval(x+6*S,y-48*S,3*S,9*S,'#99542d')}}
-}
-function resize(){W=innerWidth;H=innerHeight;S=Math.min(W/530,H/615,1.8);X=.308*W;Y=H*.492;let d=Math.min(2,devicePixelRatio);canvas.width=W*d;canvas.height=H*d;g.setTransform(d,0,0,d,0,0);g.lineCap=g.lineJoin='round';landscape();sky=document.createElement('canvas');sky.width=canvas.width;sky.height=canvas.height;sky.getContext('2d').drawImage(canvas,0,0)}
-function angler(t,tx,ty){
- g.save();g.translate(X,Y);g.scale(S,S);
- oval(0,1,48,10,'#623d3033');
- for(let x of [-15,13]){round(x-8,-36,17,33,7,'#345c71');round(x-9,-12,25,13,6,'#483631');round(x-8,-13,23,9,5,'#b86131')}
- g.translate(0,1.5*sin(t*3));round(-33,-69,31,43,12,'#716341');round(-26,-69,53,46,14,'#cb542e');round(-22,-70,46,42,12,'#fa853c');path([4,-62,4,-30],'#ffcf62',3);
- round(-20,-50,22,15,4,'#e06029');oval(2,-91,43,41,'#432f2b');oval(8,-86,38,34,grad(-110,-55,'#b86540','#e99461'));oval(-27,-82,9,11,'#d78054');
- for(let x of [-8,29]){oval(x,-87,5,8,'#29272b');oval(x+1,-90,1.7,2,'white');oval(x,-76,6,3,'#e77959')}
- path([9,-76,14,-73,19,-76],'#763625',2);
- for(let i=0;i<6;i++)oval(i*13-28,-111+4*cos(i*2),11,11,'#433027');
- oval(-1,-121,44,25,grad(-148,-105,'#52ac91','#196155'));oval(20,-112,48,7,'#145951');oval(15,-130,9,9,'#ffdf88');path([10,-127,15,-136,20,-127],'#277769');
- let a=mode==='caught'?-1.39:mode==='idle'?-.6:mode==='cast'?-.56-1.6*Math.max(0,1-(t-at)*3):-.34;
- let u=36+99*cos(a),v=-51+99*sin(a);
- path([21,-41,u,v],'#49372c',5);path([35,-50,u,v],'#ffbf52',2.6);
- path([-14,-54,-6,-42,24,-44],'#ffd361',15);oval(26,-44,9,9,'#e78d59');oval(37,-52,8,8,'#ee9866');
- g.beginPath();g.moveTo(u,v);let bx=mode==='idle'?u+2:mode==='caught'?u+35:(tx-X)/S,by=mode==='idle'?v+65:mode==='caught'?v+62:(ty-Y)/S;
- g.quadraticCurveTo((u+bx)/2,v+9,bx,by);g.strokeStyle='#fffce8';g.lineWidth=1.6;g.stroke();
- if(mode==='idle')oval(bx,by,5,7,'#f64c35');
- if(mode==='caught'){g.translate(bx,by);g.rotate(.18*sin(t*7));let col=target.name.includes('perch')?'#e7b440':target.name.includes('salmon')?'#ed8664':'#75ad89';path([-20,0,-42,-15,-39,16],col);path([-17,-9,-13,-24,12,-12],col);oval(0,0,30,16,col);oval(3,6,24,8,'#ffe9b9');for(let x of [-14,-6,2])oval(x,-7,2,7,'#31595488');oval(17,-3,5,5,'white');oval(18,-3,3,3,'#243433')}
- g.restore()
-}
+// Routing: the other four launch waters stay in the preserved stationary build.
+{const q=new URLSearchParams(location.search).get('lake'),p=q&&q.padStart(8,'0');
+ if(p&&['16000100','69037800','11020300','48000200'].includes(p))location.replace('stationary.html'+location.search);
+ else if(p&&!['27013300',null].includes(p))location.replace('dock.html'+location.search);}
+const $=id=>document.getElementById(id),canvas=$('c'),gl=canvas.getContext('webgl',{antialias:true}),hint=$('hint'),act=$('act'),log=$('log');
+if(!gl){document.body.insertAdjacentHTML('afterbegin','<p style="padding:2em;background:#fffae7">This experience needs WebGL. <a href="stationary.html">Open the stationary build</a>.</p>');throw Error('WebGL unavailable')}
+// ---- Survey-backed species pool for this lake (DOW 27013300), shared with the stationary build.
+const waters={"27013300":{"name":"Lake Minnetonka","counts":{"bluegill":38488,"yellow perch":4471,"northern pike":3956,"bluntnose minnow":2992,"black crappie":1751,"largemouth bass":1394,"brook silverside":1356,"hybrid sunfish":1350,"pumpkinseed":1343,"walleye":1185,"yellow bullhead":1156,"green sunfish":876,"spotfin shiner":582,"rock bass":578,"blackchin shiner":501,"black bullhead":279,"blacknose shiner":264,"common carp":261,"golden shiner":211,"bowfin (dogfish)":118,"brown bullhead":114,"pugnose shiner":111,"banded killifish":106,"Johnny darter":102,"smallmouth bass":57,"Iowa darter":56,"white sucker":43,"central mudminnow":36,"white crappie":26,"muskellunge":24,"spottail shiner":23,"tadpole madtom":11,"least darter":7,"fathead minnow":6,"common shiner":3,"brook stickleback":2,"fantail darter":1},"period":"1997–2022"}};
 const roster=['bluegill','yellow perch','northern pike','black crappie','largemouth bass','walleye','smallmouth bass','pumpkinseed','tullibee (cisco)','rock bass','muskellunge','lake trout','coho salmon','chinook salmon','pink salmon','mimic shiner','white sucker'];
-function pool(){return Object.entries(waters[sel.value].counts).filter(([name])=>roster.includes(name))}
-function spawn(i){
- let entries=pool().map(([n,c])=>[n,Math.pow(c,.32)*(phase&&['walleye','black crappie','lake trout'].includes(n)?2:1)]);
- let a=rand()*entries.reduce((sum,e)=>sum+e[1],0),name=entries.find(e=>(a-=e[1])<=0)[0];
- return {name,i,x:[.29,.58,.81][i],y:[.654,.575,.438][i],size:['muskellunge','lake trout','northern pike','chinook salmon'].includes(name)?1.4:['bluegill','pumpkinseed','mimic shiner'].includes(name)?.77:1,offset:rand()*6}
+const LAKE='27013300',CAST_DIST=7,FLY=.6,NIBBLE=2.2,WINDOW=2.2;
+const LOW=new URLSearchParams(location.search).has('lowres'); // test hook: render at half resolution under software GL
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+// ---- Records and safe-position persistence (W4: a catch is saved before celebration).
+let record={},saved=true,posSaved=null;
+try{record=JSON.parse(localStorage.getItem('northwoods-virtual-v2')||'{}')||{}}catch{}
+function persist(){try{localStorage.setItem('northwoods-virtual-v2',JSON.stringify(record));saved=true}catch{saved=false}}
+// ---- World: shoreline, pier, launch ramp, boathouse. Layout inspired by the park; not yet map-verified.
+const shoreZ=x=>1.5*Math.sin(x*.12);
+const PIER={x0:6.9,x1:9.1,z0:-1.5,z1:13.5,y:.85};
+const onPier=(x,z)=>x>=PIER.x0&&x<=PIER.x1&&z>=PIER.z0&&z<=PIER.z1;
+const walkable=(x,z)=>Number.isFinite(x)&&Number.isFinite(z)&&Math.abs(x)<=34&&z>=-36&&(onPier(x,z)||z<=shoreZ(x)-.35);
+const groundY=(x,z)=>onPier(x,z)?PIER.y:.18;
+const isWater=(x,z)=>z>shoreZ(x)+.7;
+let ang={x:2,z:-3,h:0};
+try{const p=JSON.parse(localStorage.getItem('northwoods-pos-v1'));if(walkable(p.x,p.z)){ang={x:+p.x||2,z:+p.z||-3,h:+p.h||0}}}catch{}
+function dirOf(){return[Math.sin(ang.h),Math.cos(ang.h)]}
+function savePos(){try{localStorage.setItem('northwoods-pos-v1',JSON.stringify({x:ang.x,z:ang.z,h:ang.h}))}catch{}}
+// ---- Fish shadows: two contrasting species, attention-range engagement (W2).
+const kinds={'bluegill':{range:2.4,speed:1.15,size:.8,shadow:[.34,.16],body:[.16,.22,.26],col:'#5d7f62'},
+             'northern pike':{range:3.4,speed:1.55,size:1.5,shadow:[.6,.2],body:[.12,.16,.62],col:'#5c6e3d'}};
+let fish=[{x:.6,z:5.4},{x:5.5,z:8.5},{x:-4.5,z:7.2},{x:12,z:10.5}].map((p,i)=>spawnFish(Object.assign(p,{i})));
+function rollSpecies(){const w=Object.entries(kinds).map(([n,k])=>[n,Math.pow(waters[LAKE].counts[n],.32)]);let a=Math.random()*w.reduce((s,e)=>s+e[1],0);return w.find(e=>(a-=e[1])<=0)[0]}
+function spawnFish(f){const sp=rollSpecies(),k=kinds[sp];return Object.assign({species:sp,h:Math.random()*6.28,seed:Math.random()*10,state:'wander'},f,k)}
+function respawn(f){f.x=-13+Math.random()*32;f.z=3.5+Math.random()*9.5;f.h=Math.random()*6.28;f.state='wander'}
+// ---- Fishing state machine: idle → cast → soak → nibble → bite → catching → caught.
+let mode='idle',at=0,now=0,landPt=null,engaged=null,nibStart=0,biteStart=0,arcStart=0,arcFish=null;
+const msg=(m,s,b)=>{mode=m;at=now;$('prize').replaceChildren();if(m!=='bite')$('bite').style.display='none';hint.textContent=s;act.textContent=b};
+function floatPt(){return landPt?[landPt[0],landPt[1]]:null}
+function cast(){
+ const d=dirOf(),lx=ang.x+d[0]*CAST_DIST,lz=ang.z+d[1]*CAST_DIST;
+ if(!isWater(lx,lz)){hint.textContent='Face the water, then cast.';return}
+ landPt=[lx,lz];engaged=null;
+ msg('cast','Watch the float…','Reel in');
+ const near=fish.filter(f=>Math.hypot(f.x-lx,f.z-lz)<=f.range).sort((a,b)=>Math.hypot(a.x-lx,a.z-lz)-Math.hypot(b.x-lx,b.z-lz))[0];
+ if(near)engaged=near;
+ else setTimeout(()=>{if(mode==='soak')hint.textContent='Nothing showed interest. Reel in and read the water.'},1200);
 }
-function msg(m,s,b){mode=m;at=now;$('prize').replaceChildren();if(m==='caught')$('prize').append(sticker(target.name));hint.textContent=s;act.textContent=b}
-function reset(s){fish=[0,1,2].map(spawn);msg('idle',s||'Tap a shadow to cast','Cast line')}
-function press(f=fish[1]){
- if(mode==='idle'){target=f;bite=2.1+Math.floor(rand()*3)*.82;msg('cast','Wait for the float to go under…','Pull back')}
- else if(mode==='cast')reset('A little early! Try another shadow.')
- else if(mode==='bite'){
- let key=sel.value+'-'+target.name;record[key]=(record[key]||0)+1;
- try{localStorage.setItem('northwoods-virtual-v2',JSON.stringify(record))}catch{saved=false}
- msg('caught',(record[key]===1?'First catch here! ':'Caught ')+title(target.name)+(saved?'':' · Session only'),'Cast again')
- }else {reset();press(fish[1])}
+function soak(){msg('soak',engaged?'A shadow noticed your float.':'',engaged?'Reel in':'Reel in')}
+function hook(){
+ if(!engaged)return;
+ const key=LAKE+'-'+engaged.species,fp=floatPt();
+ record[key]=(record[key]||0)+1;persist();savePos(); // W4: saved before the celebration
+ arcFish=engaged;arcStartPt=fp?[fp[0],.05,fp[1]]:[engaged.x,0,engaged.z];engaged=null;landPt=null;
+ arcStart=now;
+ if(reduce.matches)settle();else msg('catching','','Wait…');
 }
-function title(s){return s[0].toUpperCase()+s.slice(1)}
-function frame(ms){
- if(log.open||document.hidden){at+=ms/1000-now;now=ms/1000;requestAnimationFrame(frame);return}
- now=ms/1000;let t=now,age=t-at;
- if(mode==='cast'&&age>=bite){msg('bite','The float went under!','Hook fish!');age=0}
- else if(mode==='bite'&&age>2.2)reset('It slipped away. Try again.');
- g.drawImage(sky,0,0,W,H);
- for(let i=0;i<155;i++){let x=(W*(.5+.5*sin(i*71))+sin(t+i)*9)%W,y=H*(.29+.71*(.5+.5*cos(i*13)))+sin(t*1.5+i)*2;if(x<W*.65&&y<shore(x)+25*S)continue;oval(x,y,S*(4+7*(1+sin(i+t))),S*1.4,i%4?'#ffffff44':'#fffed68a')}
- if(phase)fill(0,0,W,H,phase===1?'#ff882720':'#61457b33');
- for(let f of fish){
- let x=f.px=W*f.x+sin(t*.58+f.offset)*W*.062,y=f.py=H*f.y+cos(t*.85+f.offset)*H*.022;
- if(f===target&&mode!=='idle'){if(mode==='caught')continue;x=W*f.x+Math.max(0,1-age/1.6)*45*S;y=H*f.y+9*S}
- g.save();g.translate(x,y);g.rotate(.28*sin(t+f.offset));g.scale(S*f.size,S*f.size);g.globalAlpha=.6;oval(0,0,21,9,'#174959');path([12,0,32,-9+4*sin(t*5),32,9+4*sin(t*5)],'#174959');g.restore()
+function settle(){
+ const first=record[LAKE+'-'+arcFish.species]===1;
+ $('prize').replaceChildren();$('prize').append(sticker(arcFish.species));
+ msg('caught',(first?'First catch here! ':'Caught ')+title(arcFish.species)+' · × '+record[LAKE+'-'+arcFish.species]+(saved?'':' · Session only'),'Cast again');
+ respawn(arcFish);arcFish=null;
+}
+function reset(){msg('idle','Drag or use the arrow keys to walk.','Cast line');landPt=null;engaged=null}
+function action(){
+ if(mode==='idle')cast();
+ else if(mode==='cast')soak();
+ else if(mode==='soak'){reset();hint.textContent='Line in.'}
+ else if(mode==='nibble'){respawn(engaged);engaged=null;landPt=null;msg('idle','Too early — it slipped off.','Cast line')}
+ else if(mode==='bite')hook();
+ else if(mode==='catching')settle();
+ else if(mode==='caught')reset();
+}
+// ---- Input: walking and casting are distinct (W1). Drag/keys walk; button, Space and taps act.
+const keys=new Set();
+addEventListener('keydown',e=>{if(log.open)return;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD'].includes(e.code)){e.preventDefault();keys.add(e.code)}if(e.code==='Space'&&!e.repeat&&![act,$('book'),$('time')].includes(e.target)){e.preventDefault();action()}});
+addEventListener('keyup',e=>keys.delete(e.code));
+let drag=null;
+canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,t:performance.now(),moved:false,vec:[0,0]};canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ if(!drag.moved&&Math.hypot(dx,dy)>14)drag.moved=true;
+ if(drag.moved){const f=camF,r=camR;drag.vec=[f[0]*-dy+r[0]*dx,f[2]*-dy+r[2]*dx]}});
+canvas.addEventListener('pointerup',e=>{if(!drag)return;const wasDrag=drag.moved,age=performance.now()-drag.t;drag=null;
+ if(!wasDrag&&age<400&&mode!=='idle')action(); // a quick tap acts but never casts; walking never casts (W1)
+});
+$('book').onclick=()=>{renderJournal();log.showModal()};log.onclose=()=>$('list').replaceChildren();$('closeLog').onclick=()=>log.close();
+act.onclick=action;
+$('time').onclick=()=>{phase=(phase+1)%3;$('time').textContent=['Day','Dusk','Dawn'][phase];buildSky()};
+// ---- Minimal WebGL: vertex-colored triangles, water and sky share one program.
+const vs=`attribute vec3 aPos;attribute vec3 aNor;attribute vec4 aCol;uniform mat4 uVP;varying vec3 vPos,vNor;varying vec4 vCol;void main(){vPos=aPos;vNor=aNor;vCol=aCol;gl_Position=uVP*vec4(aPos,1.);}`;
+const fs=`precision mediump float;varying vec3 vPos,vNor;varying vec4 vCol;uniform vec3 uEye,uFog,uLight;uniform float uTick,uWater,uSky;
+void main(){
+ vec3 col=vCol.rgb;
+ if(uSky>.5){gl_FragColor=vec4(col,1.);return;}
+ vec3 n=normalize(vNor);float diff=max(0.,dot(n,normalize(uLight)));
+ col*=.58+.5*diff;
+ if(uWater>.5){
+  vec2 p=vPos.xz;
+  float s=sin(p.x*.9+p.y*.4+uTick*1.1)+.5*sin(p.x*.5-p.y*1.3-uTick*.9);
+  float r=sin(p.y*1.9+p.x*.4+sin(p.x*.8+uTick*.5)*.9-uTick*1.2);
+  float h=pow(max(0.,r),10.);
+  float fres=pow(1.-abs(normalize(uEye-vPos).y),2.5);
+  vec3 deep=mix(vec3(.09,.23,.27),vec3(.04,.13,.2),clamp((p.y-2.)/40.,0.,1.));
+  col=mix(deep,vec3(.36,.6,.62),fres*.8+.06)+vec3(.03,.04,.035)*s+h*.03;
  }
- let x=target?.x*W||0,y=target?.y*H||0;
- if(mode==='cast'||mode==='bite'){
- let p=mode==='bite'?1:Math.min(1,age/.55);x=X+(x-X)*p;y=Y+(y-Y)*p-sin(p*pi)*100*S;
- let dip=mode==='bite'?12:Math.max(0,cos((bite-age)*2*pi/.82))**12*5;
- for(let i=0;i<2;i++){let r=(t*22+i*17)%34;g.beginPath();g.ellipse(x,y,r*S,r*S*.36,0,0,pi*2);g.strokeStyle='#fffefa99';g.lineWidth=2;g.stroke()}
- if(mode==='cast'){oval(x,y-6*S+dip*S,6*S,8*S,'#fffbe7');oval(x,y-10*S+dip*S,6*S,5*S,'#e94432')}
- else{g.fillStyle='#fff7ab';g.font='bold '+40*S+'px system-ui';g.fillText('!',x-4,y-20*S)}
- }
- angler(t,x,y);requestAnimationFrame(frame)
+ float fog=1.-exp(-length(vPos-uEye)*.016);
+ gl_FragColor=vec4(mix(col,uFog,fog*.85),vCol.a);
+}`;
+function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o}
+const prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);gl.useProgram(prog);
+const A=['aPos','aNor','aCol'].map(n=>gl.getAttribLocation(prog,n));gl.enableVertexAttribArray(A[0]);gl.enableVertexAttribArray(A[1]);gl.enableVertexAttribArray(A[2]);
+const U=Object.fromEntries(['uVP','uEye','uTick','uWater','uSky','uFog','uLight'].map(n=>[n,gl.getUniformLocation(prog,n)]));
+const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]};
+const mul=(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s}return o};
+const persp=(f,a,n,fa)=>{const t=1/Math.tan(f/2);return new Float32Array([t/a,0,0,0,0,t,0,0,0,0,(fa+n)/(n-fa),-1,0,0,2*fa*n/(n-fa),0])};
+const lookA=(e,c)=>{const z=unit(sub(e,c)),x=unit(cross([0,1,0],z)),y=cross(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1])};
+const hex=h=>[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255];
+function put(out,geo,{t=[0,0,0],rz=0,rx=0,ry=0,s=[1,1,1],c='#ffffff',a=1}){
+ const col=hex(c),cy=Math.cos(ry),sy=Math.sin(ry),cx=Math.cos(rx),sx=Math.sin(rx),cz=Math.cos(rz),sz=Math.sin(rz);
+ for(let i=0;i<geo.length;i+=6){
+  let x=geo[i]*s[0],y=geo[i+1]*s[1],z=geo[i+2]*s[2],nx=geo[i+3]/s[0],ny=geo[i+4]/s[1],nz=geo[i+5]/s[2];
+  let x1=x*cz-y*sz,y1=x*sz+y*cz;x=x1;y=y1;let nx1=nx*cz-ny*sz,ny1=nx*sz+ny*cz;nx=nx1;ny=ny1;
+  let y2=y*cx-z*sx,z2=y*sx+z*cx;y=y2;z=z2;let ny2=ny*cx-nz*sx,nz2=ny*sx+nz*cx;ny=ny2;nz=nz2;
+  let x3=x*cy+z*sy,z3=-x*sy+z*cy;x=x3;z=z3;let nx3=nx*cy+nz*sy,nz3=-nx*sy+nz*cy;nx=nx3;nz=nz3;
+  const nl=Math.hypot(nx,ny,nz)||1;
+  out.push(x+t[0],y+t[1],z+t[2],nx/nl,ny/nl,nz/nl,col[0],col[1],col[2],a);
+ }}
+function sphereGeo(seg=9,rings=7){const g=[],P=(t,p)=>[Math.sin(t)*Math.cos(p),Math.cos(t),Math.sin(t)*Math.sin(p)];
+ for(let r=0;r<rings;r++)for(let s=0;s<seg;s++){const t0=Math.PI*r/rings,t1=Math.PI*(r+1)/rings,p0=6.2832*s/seg,p1=6.2832*(s+1)/seg;
+  const a=P(t0,p0),b=P(t0,p1),c=P(t1,p0),d=P(t1,p1);g.push(...a,...a,...b,...b,...c,...c,...b,...b,...d,...d,...c,...c)}return g}
+function cylGeo(seg,r0,r1,h){const g=[];for(let i=0;i<seg;i++){const a0=6.2832*i/seg,a1=6.2832*(i+1)/seg,sl=Math.hypot(r1-r0,h)||1;
+  const n=[Math.cos((a0+a1)/2)*h/sl,(r0-r1)/sl,Math.sin((a0+a1)/2)*h/sl];
+  const p0=[r0*Math.cos(a0),0,r0*Math.sin(a0)],p1=[r0*Math.cos(a1),0,r0*Math.sin(a1)],p2=[r1*Math.cos(a1),h,r1*Math.sin(a1)],p3=[r1*Math.cos(a0),h,r1*Math.sin(a0)];
+  g.push(...p0,...n,...p1,...n,...p2,...n,...p0,...n,...p2,...n,...p3,...n);
+  if(r0)g.push(0,0,0,0,-1,0,...p0,0,-1,0,...p1,0,-1,0);
+  if(r1)g.push(0,h,0,0,1,0,...p2,0,1,0,...p3,0,1,0)}return g}
+function boxGeo(w,h,d){const x=w/2,y=h/2,z=d/2,g=[];
+ const q=(a,b,c,n)=>g.push(...a,...n,...b,...n,...c,...n,...a,...n,...c,...n,...[a[0]+0,a[1]+0,a[2]+0],...n);
+ // six faces via two triangles each
+ const V=[[-x,-y,-z],[x,-y,-z],[x,y,-z],[-x,y,-z],[-x,-y,z],[x,-y,z],[x,y,z],[-x,y,z]];
+ const F=[[0,3,2,1,[0,0,-1]],[4,5,6,7,[0,0,1]],[0,1,5,4,[0,-1,0]],[2,3,7,6,[0,1,0]],[1,2,6,5,[1,0,0]],[0,4,7,3,[-1,0,0]]];
+ for(const[i0,i1,i2,i3,n]of F){const[a,b,c2,d]=F? [V[i0],V[i1],V[i2],V[i3]]:null;g.push(...a,...n,...b,...n,...c2,...n,...a,...n,...c2,...n,...d,...n)}return g}
+function diskGeo(seg,r){const g=[];for(let i=0;i<seg;i++){const a0=6.2832*i/seg,a1=6.2832*(i+1)/seg;
+ g.push(0,0,0,0,1,0,r*Math.cos(a0),0,r*Math.sin(a0),0,1,0,r*Math.cos(a1),0,r*Math.sin(a1),0,1,0)}return g}
+function ringGeo(seg,r0,r1){const g=[];for(let i=0;i<seg;i++){const a0=6.2832*i/seg,a1=6.2832*(i+1)/seg;
+ const p=(r,a)=>[r*Math.cos(a),0,r*Math.sin(a)];
+ g.push(...p(r0,a0),0,1,0,...p(r0,a1),0,1,0,...p(r1,a0),0,1,0,...p(r0,a1),0,1,0,...p(r1,a1),0,1,0,...p(r1,a0),0,1,0)}return g}
+function ribbon(out,a,b,w,c,al){const d=sub(b,a);let u=cross(d,[0,1,0]);if(Math.hypot(...u)<.05)u=cross(d,[1,0,0]);u=unit(u);
+ const P=p=>p.map(v=>v);
+ out.push(...[a[0]+u[0]*w,a[1],a[2]+u[2]*w],0,0,1,...hex(c),al,...[a[0]-u[0]*w,a[1],a[2]-u[2]*w],0,0,1,...hex(c),al,...[b[0]+u[0]*w,b[1],b[2]+u[2]*w],0,0,1,...hex(c),al,
+         ...[a[0]-u[0]*w,a[1],a[2]-u[2]*w],0,0,1,...hex(c),al,...[b[0]-u[0]*w,b[1],b[2]-u[2]*w],0,0,1,...hex(c),al,...[b[0]+u[0]*w,b[1],b[2]+u[2]*w],0,0,1,...hex(c),al)}
+// ---- Static geometry: terrain, structures, water, sky.
+const sand=hex('#e6d29b'),grassC=hex('#79a867');
+const landV=[];
+{const x0=-44,x1=44,z0=-44,cols=40,rows=22;
+ for(let i=0;i<cols;i++){const xa=x0+(x1-x0)*i/cols,xb=x0+(x1-x0)*(i+1)/cols,ea=shoreZ(xa)-.35,eb=shoreZ(xb)-.35;
+  for(let j=0;j<rows;j++){const za=z0+(ea-z0)*j/rows,zb=z0+(ea-z0)*(j+1)/rows,zc=z0+(eb-z0)*j/rows,zd=z0+(eb-z0)*(j+1)/rows;
+   const col=z=>{const t=Math.max(0,Math.min(1,(Math.min(ea,eb)-z-2.5)/3));return[sand[0]+(grassC[0]-sand[0])*t,sand[1]+(grassC[1]-sand[1])*t,sand[2]+(grassC[2]-sand[2])*t]};
+   const v=(x,z)=>[x,.18,z,0,1,0,...col(z)];
+   landV.push(...v(xa,za),...v(xb,zc),...v(xb,zd),...v(xa,za),...v(xb,zd),...v(xa,zb))}}}
+let structV=[];
+{const S=[];const put2=(geo,m)=>put(S,geo,m);
+ for(let z=PIER.z0;z<PIER.z1;z+=.5)put2(boxGeo(2.2,.1,.46),{t:[8,PIER.y,z+.25],c:(Math.round(z*2)%2)?'#a9805b':'#9e7752'});
+ for(const px of[7.2,8.8])for(const pz of[-1,2.5,6,9.5,13])put2(cylGeo(6,.11,.09,1.9),{t:[px,-1,pz],c:'#7c6248'});
+ put2(boxGeo(3.2,2.2,2.6),{t:[11.3,1.28,-3],c:'#8a5a40'});          // boathouse
+ put2(boxGeo(3.6,.14,1.9),{t:[10.9,2.75,-3],rz:.42,c:'#5d4436'});
+ put2(boxGeo(3.6,.14,1.9),{t:[11.7,2.75,-3],rz:-.42,c:'#5d4436'});
+ put2(boxGeo(1,1.5,.2),{t:[11.3,.93,-1.68],c:'#3a2b21'});            // door
+ put2(boxGeo(3,.24,5.2),{t:[-6.5,.02,1.2],rx:.2,c:'#9aa19b'});      // launch ramp
+ put2(boxGeo(1.6,.08,.45),{t:[2,PIER.y+.62,12.9],c:'#a9805b'});put2(boxGeo(.1,.5,.4),{t:[1.35,PIER.y+.3,12.9],c:'#7c6248'});put2(boxGeo(.1,.5,.4),{t:[2.65,PIER.y+.3,12.9],c:'#7c6248'}); // bench at pier end
+ for(const[rx,rz2,r]of[[-8,.3,.7],[-3,-.5,.55],[14.5,.4,.8]])put2(sphereGeo(8,5),{t:[rx,.05,shoreZ(rx)-1.5+rz2*4],s:[r,r*.7,r],c:'#8f939b'}); // boulders
+ structV=S}
+const waterV=[];waterV.push(-90,0,-8,0,1,0,1,1,1,1,90,0,-8,0,1,0,1,1,1,1,90,0,96,0,1,0,1,1,1,1,-90,0,-8,0,1,0,1,1,1,1,90,0,96,0,1,0,1,1,1,1,-90,0,96,0,1,0,1,1,1,1);
+let skyV=[];
+const phases=[{top:'#5aa9dd',hor:'#eef7f2',fog:'#dceef0',light:[-.6,.85,-.4]},
+              {top:'#6e5aa0',hor:'#ffb98a',fog:'#f4c7a4',light:[-.2,.5,-.8]},
+              {top:'#7fb2cf',hor:'#ffd9a8',fog:'#f4dfb6',light:[.4,.6,-.6]}];
+let phase=0;
+function buildSky(){const P=phases[phase],top=hex(P.top),hor=hex(P.hor),seg=24,rings=5,R=160;skyV=[];
+ for(let r=0;r<rings;r++)for(let s=0;s<seg;s++){const t0=Math.PI*r/rings/2,t1=Math.PI*(r+1)/rings/2,p0=6.2832*s/seg,p1=6.2832*(s+1)/seg;
+  const V=(t,p)=>{const x=Math.sin(t)*Math.cos(p)*R,y=Math.cos(t)*R,z=Math.sin(t)*Math.sin(p)*R,k=Math.pow(t/(Math.PI/2),.8);
+   return[x,y,z,0,1,0,hor[0]+(top[0]-hor[0])*k,hor[1]+(top[1]-hor[1])*k,hor[2]+(top[2]-hor[2])*k,1]};
+  skyV.push(...V(t0,p0),...V(t0,p1),...V(t1,p0),...V(t0,p1),...V(t1,p1),...V(t1,p0))}}
+buildSky();
+const trees=[];{let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ for(let i=0;i<14;i++){const x=-30+i*4.5+rnd()*2,z=shoreZ(x)-6-rnd()*7;trees.push({x,z,s:.8+rnd()*.7,pine:i%3!==1})}}
+const trunkG=cylGeo(5,.14,.11,1.3),pineG=cylGeo(7,.95,0,2.3),blobG=sphereGeo(8,5);
+// ---- Camera.
+let W,H,VP,eye=[0,4.4,-10],camF=[0,0,1],camR=[-1,0,0];
+function resize(){W=innerWidth;H=innerHeight;const d=Math.min(2,devicePixelRatio)*(LOW?.5:1);canvas.width=W*d;canvas.height=H*d;gl.viewport(0,0,W*d,H*d)}
+onresize=resize;resize();
+function updateCamera(dt){const d=dirOf(),t=[ang.x-d[0]*7.2,4.4,ang.z-d[1]*7.2],k=Math.min(1,5*dt);
+ eye=[eye[0]+(t[0]-eye[0])*k,eye[1]+(t[1]-eye[1])*k,eye[2]+(t[2]-eye[2])*k];
+ const look=[ang.x+d[0]*5,.8,ang.z+d[1]*5];
+ camF=unit([look[0]-eye[0],0,look[2]-eye[2]]);camR=unit(cross(camF,[0,1,0]));
+ VP=mul(persp(.9,W/H,.1,500),lookA(eye,look))}
+function project(p){const m=VP;if(!m)return null;const w=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15];if(w<=0)return null;
+ return{x:(m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12])/w,y:(m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13])/w}}
+// ---- Update loop.
+let lastPosWrite=0,walkT=0;
+function moveStep(mx,mz,dt){const l=Math.hypot(mx,mz);if(l<1e-4)return;const nx=ang.x+mx/l*2.6*dt,nz=ang.z+mz/l*2.6*dt;
+ if(walkable(nx,nz)){ang.x=nx;ang.z=nz}else if(walkable(nx,ang.z))ang.x=nx;else if(walkable(ang.x,nz))ang.z=nz;else return;
+ ang.h=Math.atan2(mx,mz);walkT+=dt}
+function update(dt){
+ let mx=0,mz=0;
+ if(!log.open&&!document.hidden){
+  if(keys.size){const f=(keys.has('ArrowUp')||keys.has('KeyW'))-(keys.has('ArrowDown')||keys.has('KeyS')),r=(keys.has('ArrowRight')||keys.has('KeyD'))-(keys.has('ArrowLeft')||keys.has('KeyA'));
+   mx=camF[0]*f+camR[0]*r;mz=camF[2]*f+camR[2]*r}
+  else if(drag&&drag.moved){mx=drag.vec[0];mz=drag.vec[1]}}
+ moveStep(mx,mz,dt);
+ if(now-lastPosWrite>.5){lastPosWrite=now;savePos()}
+ // fish
+ for(const f of fish){if(f===engaged)continue;
+  if(f.state==='wander'){
+   f.h+=.8*Math.sin(now*.23+f.seed)*dt;
+   const bx=f.x<-13?0:f.x>19?0:1,bz=f.z<3.5?0:f.z>13.5?0:1;
+   if(!bx||!bz){const ta=Math.atan2(3-f.x,8-f.z);f.h+=Math.atan2(Math.sin(ta-f.h),Math.cos(ta-f.h))*2*dt}
+   const nx=f.x+Math.sin(f.h)*.35*dt,nz=f.z+Math.cos(f.h)*.35*dt;
+   if(isWater(nx,nz)){f.x=nx;f.z=nz}}}
+ if(engaged&&mode==='soak'){const p=floatPt(),ta=Math.atan2(p[0]-engaged.x,p[1]-engaged.z);
+  engaged.h+=Math.atan2(Math.sin(ta-engaged.h),Math.cos(ta-engaged.h))*Math.min(1,6*dt);
+  engaged.x+=Math.sin(engaged.h)*engaged.speed*dt;engaged.z+=Math.cos(engaged.h)*engaged.speed*dt;
+  if(Math.hypot(engaged.x-p[0],engaged.z-p[1])<.32){nibStart=now;msg('nibble','Small taps… wait for the float to go under.','Reel in')}}
+ const age=now-at;
+ if(mode==='cast'&&age>=FLY){soak()}
+ else if(mode==='nibble'&&now-nibStart>=NIBBLE){biteStart=now;msg('bite','The float went under! Hook it!','Hook fish!');$('bite').style.display='block';if(navigator.vibrate)navigator.vibrate(60)}
+ else if(mode==='bite'&&now-biteStart>WINDOW){respawn(engaged);engaged=null;landPt=null;msg('idle','It slipped away. Try again.','Cast line')}
+ if(mode==='catching'&&now-arcStart>=1.15)settle();
 }
-canvas.onclick=e=>{if(mode!=='idle')return press();let dist=f=>Math.hypot(e.clientX-f.px,e.clientY-f.py),near=fish.slice().sort((a,b)=>dist(a)-dist(b))[0];if(dist(near)<Math.max(52,55*S))press(near);else hint.textContent='Aim closer to a moving shadow'};
-act.onclick=()=>press();onkeydown=e=>{if(e.code==='Space'&&!log.open&&!e.repeat&&![sel,$('book'),$('time')].includes(e.target)){e.preventDefault();press()}};
-sel.onchange=()=>{resize();reset()};$('time').onclick=()=>{phase=(phase+1)%3;$('time').textContent=['Day','Dusk','Dawn'][phase];resize();reset(phase?'Changing light brings different bites.':'Tap a shadow to cast')};
+// ---- Frame render.
+function stick(out,a,b,r0,r1,c){const d=unit(sub(b,a)),rx=Math.acos(Math.max(-1,Math.min(1,d[1]))),ry=Math.atan2(d[0],d[2]),l=Math.hypot(...sub(b,a));
+ put(out,cylGeo(5,r0,r1,l),{t:a,rx,ry,c})}
+function buildSolid(){
+ const out=[];
+ const gy=groundY(ang.x,ang.z),h=ang.h;
+ const perp=[Math.cos(h),0,-Math.sin(h)],fwd=[Math.sin(h),0,Math.cos(h)];
+ // legs and boots
+ for(const s of[-1,1]){const sw=Math.sin(walkT*6)*s*.4;
+  const fx=fwd[0]*sw*.18,fz=fwd[2]*sw*.18,bx=fwd[0]*sw*.55,bz=fwd[2]*sw*.55;
+  put(out,cylGeo(6,.085,.07,.55),{t:[ang.x+perp[0]*s*.13+fx,gy,ang.z+perp[2]*s*.13+fz],rx:sw,c:'#483631'});
+  put(out,boxGeo(.16,.1,.26),{t:[ang.x+perp[0]*s*.13+bx,gy+.05,ang.z+perp[2]*s*.13+bz],ry:h,c:'#3a2e2a'})}
+ // body, vest, head, hat
+ put(out,sphereGeo(9,7),{t:[ang.x,gy+.95,ang.z],s:[.3,.42,.26],c:'#e2703a'});
+ put(out,sphereGeo(8,6),{t:[ang.x,gy+.78,ang.z],s:[.31,.24,.27],c:'#cb542e'});
+ put(out,sphereGeo(9,7),{t:[ang.x,gy+1.42,ang.z],s:[.16,.18,.17],c:'#eaa06b'});
+ put(out,cylGeo(9,.3,.3,.05),{t:[ang.x,gy+1.52,ang.z],c:'#3f7d6c'});
+ put(out,cylGeo(9,.18,.15,.15),{t:[ang.x,gy+1.55,ang.z],c:'#3f7d6c'});
+ // arms reach forward to the hands
+ const hands=[ang.x+fwd[0]*.42,gy+1.12,ang.z+fwd[2]*.42];
+ for(const s of[-1,1])stick(out,[ang.x+perp[0]*s*.28,gy+1.32,ang.z+perp[2]*s*.28],hands,.055,.045,'#e2703a');
+ put(out,sphereGeo(6,4),{t:hands,s:[.06,.06,.06],c:'#eaa06b'});
+ // rod: two segments; bend with tension
+ const tension=mode==='bite'||mode==='catching'?1:mode==='soak'||mode==='nibble'?.6:.15;
+ const rx1=.7+.55*tension,rx2=.12+.5*tension;
+ const dirv=(rx)=>{const c=Math.cos(rx),s=Math.sin(rx);return[Math.sin(h)*s,c,Math.cos(h)*s]};
+ const b1=hands,d1=dirv(rx1),mid=[b1[0]+d1[0]*.7,b1[1]+d1[1]*.7,b1[2]+d1[2]*.7],d2=dirv(rx1+rx2),tip=[mid[0]+d2[0]*.65,mid[1]+d2[1]*.65,mid[2]+d2[2]*.65];
+ put(out,cylGeo(5,.02,.014,.7),{t:b1,rx:rx1,ry:h,c:'#49372c'});
+ put(out,cylGeo(5,.014,.008,.65),{t:mid,rx:rx1+rx2,ry:h,c:'#6b5240'});
+ rodTip=tip;
+ // line and float
+ if(landPt){const p=floatPt(),dip=mode==='bite'?-.3:mode==='nibble'?-.12*Math.max(0,Math.sin((now-nibStart)*7))**3:0,wave=.05*Math.sin(now*2);
+  const fp=[p[0],.1+wave+dip,p[1]];
+  ribbon(out,tip,fp,.008,'#fffce8',.9);
+  put(out,sphereGeo(7,5),{t:fp,s:[.085,.085,.085],c:'#f2f2e6'});
+  put(out,sphereGeo(7,5),{t:[fp[0],fp[1]+.09,fp[2]],s:[.06,.05,.06],c:'#e94432'})}
+ // caught/arc fish model (W3: distinct species model follows the line to the hands)
+ if(arcFish){const k=kinds[arcFish.species];let p,fh;
+  if(mode==='catching'){const t=Math.min(1,(now-arcStart)/1.15),e=t*t*(3-2*t);
+   const B=[ang.x+fwd[0]*.5,gy+1.05,ang.z+fwd[2]*.5];
+   p=bez(arcStartPt,[(arcStartPt[0]+B[0])/2,gy+2.6,(arcStartPt[2]+B[2])/2],B,e);fh=arcFish.h}
+  else{p=[ang.x+fwd[0]*.5,gy+1.05,ang.z+fwd[2]*.5];fh=h}
+  const wob=reduce.matches?0:mode==='catching'?Math.sin(now*14)*.3:Math.sin(now*3)*.1;
+  put(out,sphereGeo(9,7),{t:p,s:k.body,ry:fh+wob,c:k.col});
+  put(out,sphereGeo(6,4),{t:[p[0]-Math.sin(fh)*k.body[2]*1.4,p[1],p[2]-Math.cos(fh)*k.body[2]*1.4],s:[k.body[0]*.8,k.body[1]*.8,k.body[2]*.5],rz:Math.sin(now*9)*.3,c:k.col});
+  put(out,diskGeo(4,.16),{t:[p[0],p[1]+k.body[1]*.6,p[2]],ry:fh,rx:Math.PI/2,s:[k.body[0],k.body[2]*.8,1],c:'#fff0c8',a:.9})}
+ return out}
+let rodTip=[0,1,0],arcStartPt=[0,0,0];
+const bez=(A,B,C,t)=>[A[0]*(1-t)*(1-t)+B[0]*2*(1-t)*t+C[0]*t*t,A[1]*(1-t)*(1-t)+B[1]*2*(1-t)*t+C[1]*t*t,A[2]*(1-t)*(1-t)+B[2]*2*(1-t)*t+C[2]*t*t];
+function buildBlend(){
+ const out=[];let i=0;
+ for(const f of fish){if(f===arcFish)continue;
+  put(out,diskGeo(10,.5),{t:[f.x,.04,f.z],ry:f.h,s:[f.shadow[0],1,f.shadow[1]],c:'#0d323d',a:.42*(f===engaged?.9:1)})}
+ if(landPt){const p=floatPt();
+  for(let r=0;r<3;r++){const age=((now*.8+r*.33)%1);put(out,ringGeo(24,.5+age*1.6,.56+age*1.6),{t:[p[0],.05,p[1]],c:'#fffefa',a:.5*(1-age)})}}
+ if(mode==='catching'&&arcStartPt){const age=Math.min(1,(now-arcStart)*2);
+  for(let r=0;r<2;r++){const a2=((now*1.5+r*.5)%1);put(out,ringGeo(20,.5+a2*1.4,.56+a2*1.4),{t:[arcStartPt[0],.05,arcStartPt[2]],c:'#fffefa',a:.5*(1-a2)*(1-age)})}}
+ return out}
+function draw(arr,o={}){if(!arr.length)return;gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.DYNAMIC_DRAW);
+ gl.vertexAttribPointer(A[0],3,gl.FLOAT,false,40,0);gl.vertexAttribPointer(A[1],3,gl.FLOAT,false,40,12);gl.vertexAttribPointer(A[2],4,gl.FLOAT,false,40,24);
+ gl.uniform1f(U.uWater,o.water?1:0);gl.uniform1f(U.uSky,o.sky?1:0);gl.drawArrays(gl.TRIANGLES,0,arr.length/10)}
+let lastMs=0,dtAvg=.016,fps=0,fpsN=0,fpsT=0;
+// Simulation runs on a real-time tick so gameplay speed is independent of frame rate.
+let lastTick=performance.now();
+setInterval(()=>{const tms=performance.now();let dt=(tms-lastTick)/1000;lastTick=tms;
+ if(log.open||document.hidden)return;
+ dt=Math.min(.25,dt);now+=dt;update(dt);updateCamera(dt)},40);
+function frame(ms){requestAnimationFrame(frame);
+ const dt=Math.min(.1,(ms-lastMs)/1000||0);lastMs=ms;
+ dtAvg=dtAvg*.9+dt*.1;fpsN++;if(ms-fpsT>1000){fps=Math.round(fpsN*1000/(ms-fpsT));fpsN=0;fpsT=ms}
+ const P=phases[phase];
+ gl.clearColor(...hex(P.hor),1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.uniformMatrix4fv(U.uVP,false,VP);gl.uniform3fv(U.uEye,eye);gl.uniform1f(U.uTick,now);gl.uniform3fv(U.uFog,hex(P.fog));gl.uniform3fv(U.uLight,new Float32Array(P.light));
+ draw(skyV,{sky:1});
+ const treesV=[];for(let i2=0;i2<trees.length;i2++){const t2=trees[i2];
+  put(treesV,trunkG,{t:[t2.x,groundY(t2.x,t2.z),t2.z],s:[t2.s,t2.s,t2.s],c:'#785338'});
+  const sway=reduce.matches?0:.05*Math.sin(now*.8+i2);
+  if(t2.pine)put(treesV,pineG,{t:[t2.x,groundY(t2.x,t2.z)+1.2*t2.s,t2.z],rz:sway,s:[t2.s,t2.s,t2.s],c:i2%2?'#246859':'#44864c'});
+  else put(treesV,blobG,{t:[t2.x,groundY(t2.x,t2.z)+1.5*t2.s,t2.z],rz:sway,s:[t2.s*1.3,t2.s*1.1,t2.s*1.3],c:'#44864c'})}
+ draw(landV);draw(structV);draw(treesV);
+ const solid=buildSolid();draw(solid);
+ draw(waterV,{water:1});
+ draw(buildBlend(),{});
+ // position the bite marker over the float
+ if(mode==='bite'&&landPt){const p=project([landPt[0],.6,landPt[1]]);
+  if(p&&Math.abs(p.x)<1&&Math.abs(p.y)<1){$('bite').style.display='block';$('bite').style.left=((p.x+1)/2*W-8)+'px';$('bite').style.top=((1-(p.y+1)/2)*H-44)+'px'}else $('bite').style.display='none'}
+}
+msg('idle','Drag or use the arrow keys to walk. Cast toward a shadow.','Cast line');
+requestAnimationFrame(frame);
+// ---- Journal and stickers, shared behavior with the stationary build.
 const artwork={'black crappie':'crappie','walleye':'walleye'};
+function title(s){return s[0].toUpperCase()+s.slice(1)}
 function sticker(name){
- const badge=document.createElement('div');
- badge.className='badge';
- // Temporary illustrated badges for catches without matching source art.
- const tile=document.createElement('canvas');tile.width=240;tile.height=142;
- tile.setAttribute('aria-hidden','true');
+ const badge=document.createElement('div');badge.className='badge';
+ const tile=document.createElement('canvas');tile.width=240;tile.height=142;tile.setAttribute('aria-hidden','true');
  const ctx=tile.getContext('2d'),i=roster.indexOf(name);
  const paint=['#478496','#afb449','#609571','#859687','#618861','#b59739','#a57243','#409685','#70864b','#9b7544','#66876a','#597683','#548ea0','#bc746c','#4c807f','#91abab','#978256'][i];
  const tall=[0,3,7,9].includes(i)?44:[2,10,15].includes(i)?21:31;
  ctx.translate(120,73);ctx.rotate(-.10);
  function draw(outline){
-  const shape=(points,color)=>{
-   ctx.beginPath();for(let j=0;j<points.length;j+=2)ctx.lineTo(points[j],points[j+1]);ctx.closePath();
-   ctx.fillStyle=color;ctx.fill();if(outline)ctx.stroke();
-  };
+  const shape=(points,color)=>{ctx.beginPath();for(let j=0;j<points.length;j+=2)ctx.lineTo(points[j],points[j+1]);ctx.closePath();
+   ctx.fillStyle=color;ctx.fill();if(outline)ctx.stroke()};
   ctx.lineJoin='round';ctx.strokeStyle='#fffdf3';ctx.lineWidth=12;
   shape([-54,0,-99,-26,-92,0,-99,26],paint);
   shape([-43,-tall*.65,-32,-tall-10,20,-tall-6,43,0],paint);
   const tint=ctx.createLinearGradient(0,-tall,0,tall);tint.addColorStop(0,'#294c4b');tint.addColorStop(.47,paint);tint.addColorStop(1,'#fff0bb');
-  ctx.beginPath();ctx.ellipse(11,0,79,tall,0,0,2*Math.PI);ctx.fillStyle=tint;ctx.fill();if(outline)ctx.stroke();
- }
+  ctx.beginPath();ctx.ellipse(11,0,79,tall,0,0,2*Math.PI);ctx.fillStyle=tint;ctx.fill();if(outline)ctx.stroke()}
  draw(true);draw(false);
- for(let j=0;j<6;j++){
-  ctx.beginPath();ctx.ellipse(-40+j*15,-tall*.33,3,i===1?16:3+(i%4),.18,0,7);
-  ctx.fillStyle=[2,11,10].includes(i)?'#ffefbb':'#203f48a0';ctx.fill()
- }
- for(const [r,col] of [[8,'#ffe794'],[5,'#173b40'],[1.6,'white']]){ctx.beginPath();ctx.arc(63,-6,r,0,7);ctx.fillStyle=col;ctx.fill()}
+ for(let j=0;j<6;j++){ctx.beginPath();ctx.ellipse(-40+j*15,-tall*.33,3,i===1?16:3+(i%4),.18,0,7);
+  ctx.fillStyle=[2,11,10].includes(i)?'#ffefbb':'#203f48a0';ctx.fill()}
+ for(const[r,col]of[[8,'#ffe794'],[5,'#173b40'],[1.6,'white']]){ctx.beginPath();ctx.arc(63,-6,r,0,7);ctx.fillStyle=col;ctx.fill()}
  badge.append(tile);
- if(artwork[name]){
-  const pic=new Image();pic.alt='';pic.onload=()=>tile.replaceWith(pic);
-  pic.src='stickers/'+artwork[name]+'.png';
- }
- return badge
-}
+ if(artwork[name]){const pic=new Image();pic.alt='';pic.onload=()=>tile.replaceWith(pic);pic.src='stickers/'+artwork[name]+'.png'}
+ return badge}
+function pool(){return Object.entries(waters[LAKE].counts).filter(([name])=>roster.includes(name))}
 function renderJournal(){
- const list=$('list'), lake=waters[sel.value];
- const catches=pool().map(([name])=>[name,record[sel.value+'-'+name]])
-  .filter(([,count])=>Number.isSafeInteger(count)&&count>0)
-  .sort(([a],[b])=>a.localeCompare(b));
+ const list=$('list');
+ const catches=pool().map(([name])=>[name,record[LAKE+'-'+name]]).filter(([,count])=>Number.isSafeInteger(count)&&count>0).sort(([a],[b])=>a.localeCompare(b));
  list.replaceChildren();
  function add(parent,tag,str){let el=document.createElement(tag);el.textContent=str;parent.append(el);return el}
- add(list,'small','VIRTUAL CATCHES');
- add(list,'h2',lake.name);
- if(!catches.length){
-  add(list,'p','Your first sticker goes here.');
-  add(list,'small','Land a fish to start this lake’s collection.');
- }else{
-  add(list,'p',catches.length+' discovered · '+catches.reduce((s,[,n])=>s+n,0)+' caught');
+ add(list,'small','VIRTUAL CATCHES');add(list,'h2','Lake Minnetonka');
+ if(!catches.length){add(list,'p','Your first sticker goes here.');add(list,'small','Land a fish to start this lake’s collection.')}
+ else{add(list,'p',catches.length+' discovered · '+catches.reduce((s,[,n])=>s+n,0)+' caught');
   const grid=add(list,'section','');
-  for(const [name,count] of catches){
-   const card=add(grid,'figure','');card.append(sticker(name));
-   add(card,'figcaption',title(name));add(card,'small','Caught × '+count);
-  }
- }
- if(!saved)add(list,'p','Session only. Storage is unavailable.');
-}
-$('book').onclick=()=>{renderJournal();log.showModal()};
-log.onclose=()=>$('list').replaceChildren();
-$('closeLog').onclick=()=>log.close();onresize=resize;resize();reset();requestAnimationFrame(frame)
-</script></html>
+  for(const[name,count]of catches){const card=add(grid,'figure','');card.append(sticker(name));
+   add(card,'figcaption',title(name));add(card,'small','Caught × '+count)}}
+ if(!saved)add(list,'p','Session only. Storage is unavailable.')}
+// ---- Test and integration hooks.
+window.game={
+ get mode(){return mode},
+ pos:()=>({x:ang.x,z:ang.z,y:groundY(ang.x,ang.z),h:ang.h}),
+ walkable,groundY,shores:shoreZ,project,
+ fish:()=>fish.map(f=>({x:f.x,z:f.z,species:f.species,range:f.range,state:f.state,engaged:f===engaged})),
+ landing:()=>landPt?{x:landPt[0],z:landPt[1]}:null,
+ teleport(x,z){if(walkable(x,z)){ang.x=x;ang.z=z;savePos()}},
+ face(x,z){ang.h=Math.atan2(x-ang.x,z-ang.z)},
+ placeFish(i,x,z){const f=fish[i];if(!f)return;f.x=x;f.z=z;f.state='wander';if(engaged===f)engaged=null},
+ record:()=>({...record}),saved:()=>saved,
+ get reducedMotion(){return reduce.matches},
+ get fps(){return fps},get dtAvg(){return dtAvg},
+ anglerVisible(){const p=project([ang.x,groundY(ang.x,ang.z)+.9,ang.z]);return!!p&&Math.abs(p.x)<.95&&Math.abs(p.y)<.95},
+ onPier:()=>onPier(ang.x,ang.z)};
+</script></body></html>

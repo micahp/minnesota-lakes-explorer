@@ -8,7 +8,7 @@ with sync_playwright() as p:
     t = b.new_page(viewport={'width':390,'height':844})
     errors = []
     t.on('pageerror', lambda error: errors.append(str(error)))
-    t.goto(Path('fishing-game/index.html').resolve().as_uri())
+    t.goto(Path('fishing-game/stationary.html').resolve().as_uri())
     def empty():
         t.click('#book')
         assert not t.locator('#list figure, #list img').count()

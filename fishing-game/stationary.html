@@ -1,0 +1,179 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Northwoods · Minnesota Lakes</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#78c9cf;color:#234940;font:600 16px system-ui,sans-serif}canvas{width:100%;height:100%;position:fixed;touch-action:none}header,footer{position:fixed;display:flex;align-items:center;gap:9px;left:4%;right:4%;pointer-events:none}header{top:max(18px,env(safe-area-inset-top))}footer{bottom:max(22px,env(safe-area-inset-bottom));flex-direction:column}button,select,dialog{color:inherit;font:inherit;background:#fffae7;border:none;border-radius:26px;padding:12px 17px;box-shadow:0 4px 0 #173d4930;cursor:pointer;pointer-events:auto}select{max-width:53vw;text-overflow:ellipsis}#book{margin-left:auto}#act{font-size:19px;padding:15px 36px;background:#ffcf55;border:3px solid #fff6cc;color:#49351a;min-width:180px}#hint{color:white;text-shadow:0 1px 5px #002f47,0 1px 3px #002f47;text-align:center;font-size:15px}dialog{width:min(430px,92vw);max-height:78dvh;cursor:auto;padding:22px}dialog::backdrop{background:#14374266}dialog button{float:right;background:#e4edcf}h2{margin:6px 0}small{font-weight:500}article{padding:11px 0;border-bottom:1px solid #dce4cd;display:flex;justify-content:space-between;font-size:14px}#act:active{transform:translateY(3px)}@media(max-width:510px){header{left:3%;right:3%;gap:5px}header>*{font-size:13px;padding:12px 9px}#hint{font-size:14px}}
+#log{width:min(490px,94vw);max-height:85dvh}#log h2{font-size:22px;margin-right:60px}#list>small:first-child{letter-spacing:1.4px;font-size:11px;font-weight:800;color:#547569}#list section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}figure{margin:0;background:#f1ebd4;padding:8px;border-radius:17px;text-align:center}figcaption{font-size:14px;margin:6px 0 2px}.badge{display:grid;place-items:center;aspect-ratio:1.65;background:#d8e8d5;border-radius:12px;overflow:hidden}.badge>*{width:100%;height:100%;object-fit:contain;position:static;filter:drop-shadow(0 3px 2px #27493333)}#prize{position:fixed;top:20%;right:8%;width:min(32vw,175px);pointer-events:none;transform:rotate(5deg);border-radius:17px;overflow:hidden;box-shadow:0 4px 12px #13474540}#prize:empty{display:none}#prize .badge{border:4px solid ivory}@media(prefers-reduced-motion:no-preference){#prize .badge{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.45)}to{transform:scale(1)}}}
+</style>
+<canvas id="c" aria-label="Tap a swimming shadow to cast"></canvas>
+<div id="prize" aria-hidden="true"></div><header><select id="lake" aria-label="Lake"></select><button id="time">Day</button><button id="book">Journal</button></header>
+<footer><div id="hint" role="status"></div><button id="act">Cast line</button></footer>
+<dialog id="log"><button id="closeLog">Close</button><div id="list"></div></dialog>
+<script>
+const waters={"27013300": {"name": "Lake Minnetonka", "counts": {"bluegill": 38488, "yellow perch": 4471, "northern pike": 3956, "bluntnose minnow": 2992, "black crappie": 1751, "largemouth bass": 1394, "brook silverside": 1356, "hybrid sunfish": 1350, "pumpkinseed": 1343, "walleye": 1185, "yellow bullhead": 1156, "green sunfish": 876, "spotfin shiner": 582, "rock bass": 578, "blackchin shiner": 501, "black bullhead": 279, "blacknose shiner": 264, "common carp": 261, "golden shiner": 211, "bowfin (dogfish)": 118, "brown bullhead": 114, "pugnose shiner": 111, "banded killifish": 106, "Johnny darter": 102, "smallmouth bass": 57, "Iowa darter": 56, "white sucker": 43, "central mudminnow": 36, "white crappie": 26, "muskellunge": 24, "spottail shiner": 23, "tadpole madtom": 11, "least darter": 7, "fathead minnow": 6, "common shiner": 3, "brook stickleback": 2, "fantail darter": 1}, "period": "1997–2022"}, "16000100": {"name": "Lake Superior", "counts": {"lake trout": 46329, "coho salmon": 2354, "pink salmon": 1629, "chinook salmon": 633}, "creel": true, "period": "2024"}, "69037800": {"name": "Lake Vermilion", "counts": {"yellow perch": 100460, "bluegill": 32558, "walleye": 18067, "tullibee (cisco)": 6480, "white sucker": 6187, "smallmouth bass": 6064, "black crappie": 3380, "largemouth bass": 2673, "rock bass": 1681, "pumpkinseed": 1640, "northern pike": 1530, "brown bullhead": 1162, "logperch": 574, "Iowa darter": 532, "minnows": 502, "muskellunge": 479, "bluntnose minnow": 442, "Johnny darter": 293, "blacknose shiner": 149, "unknown fish one": 144, "golden shiner": 127, "cisco species": 125, "trout-perch": 104, "mimic shiner": 90, "hybrid sunfish": 73, "lake whitefish": 24, "burbot": 13, "blackchin shiner": 7, "common shiner": 5, "spottail shiner": 5, "finescale dace": 4, "ninespine stickleback": 4, "tadpole madtom": 4, "green sunfish": 2, "fathead minnow": 2, "darters": 2, "sculpin": 2, "blackside darter": 1}, "period": "1981–2022"}, "11020300": {"name": "Leech Lake", "counts": {"yellow perch": 296407, "mimic shiner": 167262, "walleye": 25766, "spottail shiner": 11656, "trout-perch": 6990, "tullibee (cisco)": 5494, "northern pike": 5188, "logperch": 3759, "bluntnose minnow": 3476, "white sucker": 3299, "bluegill": 2900, "largemouth bass": 2741, "black bullhead": 2716, "Johnny darter": 1708, "rock bass": 1548, "smallmouth bass": 1450, "yellow bullhead": 1418, "bigmouth shiner": 1395, "brown bullhead": 1267, "spotfin shiner": 1141, "pumpkinseed": 1067, "black crappie": 940, "burbot": 443, "longnose dace": 282, "tadpole madtom": 282, "Iowa darter": 121, "common shiner": 97, "shiners": 88, "bowfin (dogfish)": 78, "sand shiner": 68, "muskellunge": 64, "central mudminnow": 58, "lake whitefish": 33, "emerald shiner": 29, "hybrid sunfish": 15, "fathead minnow": 8, "banded killifish": 7, "golden shiner": 6, "cisco species": 4, "mottled sculpin": 3, "brook stickleback": 3, "blacknose shiner": 2, "shorthead redhorse": 1, "finescale dace": 1, "northern redbelly dace": 1}, "period": "1986–2022"}, "48000200": {"name": "Mille Lacs Lake", "counts": {"yellow perch": 229891, "walleye": 43481, "tullibee (cisco)": 31482, "spottail shiner": 26090, "mimic shiner": 4034, "northern pike": 3977, "smallmouth bass": 3227, "white sucker": 2156, "rock bass": 1461, "black crappie": 1097, "bluegill": 781, "logperch": 689, "trout-perch": 531, "muskellunge": 407, "largemouth bass": 369, "Johnny darter": 268, "bluntnose minnow": 197, "burbot": 183, "bullheads": 169, "pumpkinseed": 138, "yellow bullhead": 87, "bowfin (dogfish)": 81, "brown bullhead": 71, "black bullhead": 41, "hybrid sunfish": 24, "mottled sculpin": 24, "common carp": 21, "brook silverside": 20, "golden shiner": 19, "tadpole madtom": 12, "common shiner": 11, "Iowa darter": 5, "shorthead redhorse": 3, "longnose dace": 2, "slimy sculpin": 2, "green sunfish": 1, "fathead minnow": 1}, "period": "1986–2022"}};
+const $=id=>document.getElementById(id),canvas=$('c'),g=canvas.getContext('2d'),sel=$('lake'),act=$('act'),hint=$('hint'),log=$('log');
+const order=['27013300','16000100','69037800','11020300','48000200'];
+for(const id of order)sel.add(new Option(waters[id].name,id));
+const q=new URLSearchParams(location.search).get('lake');
+if(q && !order.includes(q.padStart(8,'0'))) location.replace('dock.html'+location.search);
+sel.value=q&&order.includes(q.padStart(8,'0'))?q.padStart(8,'0'):order[0];
+let W,H,S,X,Y,sky,phase=0,fish=[],mode='idle',at=0,target,bite,now=0,record={},saved=true;
+try{record=JSON.parse(localStorage.getItem('northwoods-virtual-v2')||'{}')||{}}catch{}
+const pi=Math.PI,sin=Math.sin,cos=Math.cos,rand=Math.random;
+function oval(x,y,w,h,col){g.fillStyle=col;g.beginPath();g.ellipse(x,y,w,h,0,0,2*pi);g.fill()}
+function path(p,col,width=0){g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);if(width){g.strokeStyle=col;g.lineWidth=width;g.stroke()}else{g.fillStyle=col;g.fill()}}
+function grad(y,z,...colors){let a=g.createLinearGradient(0,y,0,z);colors.forEach((v,i)=>a.addColorStop(i/(colors.length-1),v));return a}
+function fill(x,y,w,h,col){g.fillStyle=col;g.fillRect(x,y,w,h)}
+function round(x,y,w,h,r,col){g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=col;g.fill()}
+function tree(x,y,s,pine){
+ fill(x-s*.055,y-s*.64,s*.11,s*.64,'#785338');
+ for(let i=0;i<3;i++){let h=y-s*(.26+i*.2),r=s*(.36-i*.055),c=['#246859','#44864c','#81b94e'][i];
+ if(pine)path([x-r,h,x,h-s*.54,x+r,h],c);
+ else{oval(x,h,r,r*.8,c);oval(x-r*.36,h-r*.28,r*.61,r*.6,c)}}
+}
+function shore(x){return H*.45+H*.13*sin(2.8*x/W+.36)-H*.43*(x/W)**2-H*.122*(Math.max(0,x/W-.48)/.17)**3}
+function coast(d,col){let p=[0,0,W,0];for(let x=W;x>=-5;x-=4)p.push(x,shore(x)+d);path(p,col)}
+function landscape(){
+ let k=sel.selectedIndex;
+ fill(0,0,W,H,grad(0,H*.32,['#74d4ff','#ffac7f','#ab9bed'][phase],['#fffbd3','#ffe7a7','#ffbf99'][phase]));
+ oval(W*.72,H*.14,28*S,28*S,'#fffac8');
+ for(let i=0;i<5;i++)for(let j=0;j<4;j++)oval(W*(i*.27-.09)+j*22*S,H*(.15+.035*sin(i*5))-sin(j)*8*S,(24+j*4)*S,12*S,'#ffffff9c');
+ for(let i=0;i<45;i++)oval(W*i/43,H*.26,W*.075,H*(.03+.035*(1+sin(i*.4+k))),'#73a69a');
+ fill(0,H*.255,W,H,grad(.25*H,H,['#7be2da','#7dcadd','#6bd2cb','#93dbba','#80cfdd'][k],['#2874af','#26528f','#176d91','#227f88','#2460a2'][k]));
+ // A curved point of land with scalloped shallows
+ for(let j=4;j>0;j--){let p=[0,H*.258,W*.65,H*.258];for(let x=W*.65;x>=-4;x-=3)p.push(x,shore(x)+j*7*S*(1-x/(W*.65)));path(p,['','#fff6c3','#fffde6','#91e6cd','#88e1c5aa'][j])}
+ let p=[0,H*.255,W*.65,H*.255];for(let x=W*.65;x>=-3;x-=3)p.push(x,shore(x));path(p,grad(H*.25,H*.59,'#ffeca2','#ecc27a'));
+ for(let i=0;i<220;i++){let x=W*.63*(sin(i*77)*.5+.5),y=H*.27+(shore(x)-H*.27)*(.5+.48*cos(i*62));oval(x,y,1.8*S,.9*S,i%2?'#fff0b0':'#ca9b5044')}
+ oval(W*.13,H*.282,W*.32,H*.06,'#96c85e');
+ for(let i=0;i<12;i++)tree((i-.5)*W*.034,H*(.29+.018*sin(i)),S*(50+40*(1+sin(i*56+k))),k===1||k===2||i%3===1);
+ if(k===0||k===2){let x=W*.12,y=H*.31;g.save();g.translate(x,y);g.scale(S,S);fill(-35,-37,70,37,k?'#b77044':'#dc6850');path([-44,-35,0,-65,44,-35],'#554746');fill(-9,-25,17,25,'#603c31');for(let j of [-26,17])fill(j,-26,11,12,'#ffe393');g.restore()}
+ if(k===1||k===4){g.save();g.translate(W*.82,H*.264);g.scale(S*.72,S*.72);oval(0,0,54,8,'#67726e');if(k===1){path([-13,0,-8,-61,8,-61,13,0],'#fff2d2');fill(-9,-56,18,13,'#c7583f');fill(-8,-73,16,12,'#fff685');path([-15,-73,0,-87,15,-73],'#ab4534')}else{path([-37,-12,37,-12,22,0,-20,0],'#a55130');path([0,-66,-28,-17,0,-17],'#fff4cd');path([5,-60,5,-17,29,-17],'#ff9b52')}g.restore()}
+ if(k===0||k===4){for(let i=0;i<10;i++){let x=W*.46+i*12*S,y=H*.431+i*3*S;fill(x,y,12*S,24*S,'#965e3e');fill(x,y,11*S,18*S,'#e8a361');if(i%4===0)for(let a of [0,20]){fill(x,y+(a-10)*S,7*S,23*S,'#82553c');oval(x+3*S,y+(a-10)*S,4*S,2*S,'#ffce89')}}}
+ for(let i=0;i<10;i++){let x=.055*W+sin(17*i)*W*.061,y=H*(.51+.05*cos(i));oval(x,y,16*S,8*S,'#758585');oval(x-3*S,y-3*S,11*S,5*S,'#a3ad9f');if(k===3||k===2){path([x,y,x+6*S,y-48*S],'#669340',3*S);oval(x+6*S,y-48*S,3*S,9*S,'#99542d')}}
+}
+function resize(){W=innerWidth;H=innerHeight;S=Math.min(W/530,H/615,1.8);X=.308*W;Y=H*.492;let d=Math.min(2,devicePixelRatio);canvas.width=W*d;canvas.height=H*d;g.setTransform(d,0,0,d,0,0);g.lineCap=g.lineJoin='round';landscape();sky=document.createElement('canvas');sky.width=canvas.width;sky.height=canvas.height;sky.getContext('2d').drawImage(canvas,0,0)}
+function angler(t,tx,ty){
+ g.save();g.translate(X,Y);g.scale(S,S);
+ oval(0,1,48,10,'#623d3033');
+ for(let x of [-15,13]){round(x-8,-36,17,33,7,'#345c71');round(x-9,-12,25,13,6,'#483631');round(x-8,-13,23,9,5,'#b86131')}
+ g.translate(0,1.5*sin(t*3));round(-33,-69,31,43,12,'#716341');round(-26,-69,53,46,14,'#cb542e');round(-22,-70,46,42,12,'#fa853c');path([4,-62,4,-30],'#ffcf62',3);
+ round(-20,-50,22,15,4,'#e06029');oval(2,-91,43,41,'#432f2b');oval(8,-86,38,34,grad(-110,-55,'#b86540','#e99461'));oval(-27,-82,9,11,'#d78054');
+ for(let x of [-8,29]){oval(x,-87,5,8,'#29272b');oval(x+1,-90,1.7,2,'white');oval(x,-76,6,3,'#e77959')}
+ path([9,-76,14,-73,19,-76],'#763625',2);
+ for(let i=0;i<6;i++)oval(i*13-28,-111+4*cos(i*2),11,11,'#433027');
+ oval(-1,-121,44,25,grad(-148,-105,'#52ac91','#196155'));oval(20,-112,48,7,'#145951');oval(15,-130,9,9,'#ffdf88');path([10,-127,15,-136,20,-127],'#277769');
+ let a=mode==='caught'?-1.39:mode==='idle'?-.6:mode==='cast'?-.56-1.6*Math.max(0,1-(t-at)*3):-.34;
+ let u=36+99*cos(a),v=-51+99*sin(a);
+ path([21,-41,u,v],'#49372c',5);path([35,-50,u,v],'#ffbf52',2.6);
+ path([-14,-54,-6,-42,24,-44],'#ffd361',15);oval(26,-44,9,9,'#e78d59');oval(37,-52,8,8,'#ee9866');
+ g.beginPath();g.moveTo(u,v);let bx=mode==='idle'?u+2:mode==='caught'?u+35:(tx-X)/S,by=mode==='idle'?v+65:mode==='caught'?v+62:(ty-Y)/S;
+ g.quadraticCurveTo((u+bx)/2,v+9,bx,by);g.strokeStyle='#fffce8';g.lineWidth=1.6;g.stroke();
+ if(mode==='idle')oval(bx,by,5,7,'#f64c35');
+ if(mode==='caught'){g.translate(bx,by);g.rotate(.18*sin(t*7));let col=target.name.includes('perch')?'#e7b440':target.name.includes('salmon')?'#ed8664':'#75ad89';path([-20,0,-42,-15,-39,16],col);path([-17,-9,-13,-24,12,-12],col);oval(0,0,30,16,col);oval(3,6,24,8,'#ffe9b9');for(let x of [-14,-6,2])oval(x,-7,2,7,'#31595488');oval(17,-3,5,5,'white');oval(18,-3,3,3,'#243433')}
+ g.restore()
+}
+const roster=['bluegill','yellow perch','northern pike','black crappie','largemouth bass','walleye','smallmouth bass','pumpkinseed','tullibee (cisco)','rock bass','muskellunge','lake trout','coho salmon','chinook salmon','pink salmon','mimic shiner','white sucker'];
+function pool(){return Object.entries(waters[sel.value].counts).filter(([name])=>roster.includes(name))}
+function spawn(i){
+ let entries=pool().map(([n,c])=>[n,Math.pow(c,.32)*(phase&&['walleye','black crappie','lake trout'].includes(n)?2:1)]);
+ let a=rand()*entries.reduce((sum,e)=>sum+e[1],0),name=entries.find(e=>(a-=e[1])<=0)[0];
+ return {name,i,x:[.29,.58,.81][i],y:[.654,.575,.438][i],size:['muskellunge','lake trout','northern pike','chinook salmon'].includes(name)?1.4:['bluegill','pumpkinseed','mimic shiner'].includes(name)?.77:1,offset:rand()*6}
+}
+function msg(m,s,b){mode=m;at=now;$('prize').replaceChildren();if(m==='caught')$('prize').append(sticker(target.name));hint.textContent=s;act.textContent=b}
+function reset(s){fish=[0,1,2].map(spawn);msg('idle',s||'Tap a shadow to cast','Cast line')}
+function press(f=fish[1]){
+ if(mode==='idle'){target=f;bite=2.1+Math.floor(rand()*3)*.82;msg('cast','Wait for the float to go under…','Pull back')}
+ else if(mode==='cast')reset('A little early! Try another shadow.')
+ else if(mode==='bite'){
+ let key=sel.value+'-'+target.name;record[key]=(record[key]||0)+1;
+ try{localStorage.setItem('northwoods-virtual-v2',JSON.stringify(record))}catch{saved=false}
+ msg('caught',(record[key]===1?'First catch here! ':'Caught ')+title(target.name)+(saved?'':' · Session only'),'Cast again')
+ }else {reset();press(fish[1])}
+}
+function title(s){return s[0].toUpperCase()+s.slice(1)}
+function frame(ms){
+ if(log.open||document.hidden){at+=ms/1000-now;now=ms/1000;requestAnimationFrame(frame);return}
+ now=ms/1000;let t=now,age=t-at;
+ if(mode==='cast'&&age>=bite){msg('bite','The float went under!','Hook fish!');age=0}
+ else if(mode==='bite'&&age>2.2)reset('It slipped away. Try again.');
+ g.drawImage(sky,0,0,W,H);
+ for(let i=0;i<155;i++){let x=(W*(.5+.5*sin(i*71))+sin(t+i)*9)%W,y=H*(.29+.71*(.5+.5*cos(i*13)))+sin(t*1.5+i)*2;if(x<W*.65&&y<shore(x)+25*S)continue;oval(x,y,S*(4+7*(1+sin(i+t))),S*1.4,i%4?'#ffffff44':'#fffed68a')}
+ if(phase)fill(0,0,W,H,phase===1?'#ff882720':'#61457b33');
+ for(let f of fish){
+ let x=f.px=W*f.x+sin(t*.58+f.offset)*W*.062,y=f.py=H*f.y+cos(t*.85+f.offset)*H*.022;
+ if(f===target&&mode!=='idle'){if(mode==='caught')continue;x=W*f.x+Math.max(0,1-age/1.6)*45*S;y=H*f.y+9*S}
+ g.save();g.translate(x,y);g.rotate(.28*sin(t+f.offset));g.scale(S*f.size,S*f.size);g.globalAlpha=.6;oval(0,0,21,9,'#174959');path([12,0,32,-9+4*sin(t*5),32,9+4*sin(t*5)],'#174959');g.restore()
+ }
+ let x=target?.x*W||0,y=target?.y*H||0;
+ if(mode==='cast'||mode==='bite'){
+ let p=mode==='bite'?1:Math.min(1,age/.55);x=X+(x-X)*p;y=Y+(y-Y)*p-sin(p*pi)*100*S;
+ let dip=mode==='bite'?12:Math.max(0,cos((bite-age)*2*pi/.82))**12*5;
+ for(let i=0;i<2;i++){let r=(t*22+i*17)%34;g.beginPath();g.ellipse(x,y,r*S,r*S*.36,0,0,pi*2);g.strokeStyle='#fffefa99';g.lineWidth=2;g.stroke()}
+ if(mode==='cast'){oval(x,y-6*S+dip*S,6*S,8*S,'#fffbe7');oval(x,y-10*S+dip*S,6*S,5*S,'#e94432')}
+ else{g.fillStyle='#fff7ab';g.font='bold '+40*S+'px system-ui';g.fillText('!',x-4,y-20*S)}
+ }
+ angler(t,x,y);requestAnimationFrame(frame)
+}
+canvas.onclick=e=>{if(mode!=='idle')return press();let dist=f=>Math.hypot(e.clientX-f.px,e.clientY-f.py),near=fish.slice().sort((a,b)=>dist(a)-dist(b))[0];if(dist(near)<Math.max(52,55*S))press(near);else hint.textContent='Aim closer to a moving shadow'};
+act.onclick=()=>press();onkeydown=e=>{if(e.code==='Space'&&!log.open&&!e.repeat&&![sel,$('book'),$('time')].includes(e.target)){e.preventDefault();press()}};
+sel.onchange=()=>{resize();reset()};$('time').onclick=()=>{phase=(phase+1)%3;$('time').textContent=['Day','Dusk','Dawn'][phase];resize();reset(phase?'Changing light brings different bites.':'Tap a shadow to cast')};
+const artwork={'black crappie':'crappie','walleye':'walleye'};
+function sticker(name){
+ const badge=document.createElement('div');
+ badge.className='badge';
+ // Temporary illustrated badges for catches without matching source art.
+ const tile=document.createElement('canvas');tile.width=240;tile.height=142;
+ tile.setAttribute('aria-hidden','true');
+ const ctx=tile.getContext('2d'),i=roster.indexOf(name);
+ const paint=['#478496','#afb449','#609571','#859687','#618861','#b59739','#a57243','#409685','#70864b','#9b7544','#66876a','#597683','#548ea0','#bc746c','#4c807f','#91abab','#978256'][i];
+ const tall=[0,3,7,9].includes(i)?44:[2,10,15].includes(i)?21:31;
+ ctx.translate(120,73);ctx.rotate(-.10);
+ function draw(outline){
+  const shape=(points,color)=>{
+   ctx.beginPath();for(let j=0;j<points.length;j+=2)ctx.lineTo(points[j],points[j+1]);ctx.closePath();
+   ctx.fillStyle=color;ctx.fill();if(outline)ctx.stroke();
+  };
+  ctx.lineJoin='round';ctx.strokeStyle='#fffdf3';ctx.lineWidth=12;
+  shape([-54,0,-99,-26,-92,0,-99,26],paint);
+  shape([-43,-tall*.65,-32,-tall-10,20,-tall-6,43,0],paint);
+  const tint=ctx.createLinearGradient(0,-tall,0,tall);tint.addColorStop(0,'#294c4b');tint.addColorStop(.47,paint);tint.addColorStop(1,'#fff0bb');
+  ctx.beginPath();ctx.ellipse(11,0,79,tall,0,0,2*Math.PI);ctx.fillStyle=tint;ctx.fill();if(outline)ctx.stroke();
+ }
+ draw(true);draw(false);
+ for(let j=0;j<6;j++){
+  ctx.beginPath();ctx.ellipse(-40+j*15,-tall*.33,3,i===1?16:3+(i%4),.18,0,7);
+  ctx.fillStyle=[2,11,10].includes(i)?'#ffefbb':'#203f48a0';ctx.fill()
+ }
+ for(const [r,col] of [[8,'#ffe794'],[5,'#173b40'],[1.6,'white']]){ctx.beginPath();ctx.arc(63,-6,r,0,7);ctx.fillStyle=col;ctx.fill()}
+ badge.append(tile);
+ if(artwork[name]){
+  const pic=new Image();pic.alt='';pic.onload=()=>tile.replaceWith(pic);
+  pic.src='stickers/'+artwork[name]+'.png';
+ }
+ return badge
+}
+function renderJournal(){
+ const list=$('list'), lake=waters[sel.value];
+ const catches=pool().map(([name])=>[name,record[sel.value+'-'+name]])
+  .filter(([,count])=>Number.isSafeInteger(count)&&count>0)
+  .sort(([a],[b])=>a.localeCompare(b));
+ list.replaceChildren();
+ function add(parent,tag,str){let el=document.createElement(tag);el.textContent=str;parent.append(el);return el}
+ add(list,'small','VIRTUAL CATCHES');
+ add(list,'h2',lake.name);
+ if(!catches.length){
+  add(list,'p','Your first sticker goes here.');
+  add(list,'small','Land a fish to start this lake’s collection.');
+ }else{
+  add(list,'p',catches.length+' discovered · '+catches.reduce((s,[,n])=>s+n,0)+' caught');
+  const grid=add(list,'section','');
+  for(const [name,count] of catches){
+   const card=add(grid,'figure','');card.append(sticker(name));
+   add(card,'figcaption',title(name));add(card,'small','Caught × '+count);
+  }
+ }
+ if(!saved)add(list,'p','Session only. Storage is unavailable.');
+}
+$('book').onclick=()=>{renderJournal();log.showModal()};
+log.onclose=()=>$('list').replaceChildren();
+$('closeLog').onclick=()=>log.close();onresize=resize;resize();reset();requestAnimationFrame(frame)
+</script></html>
