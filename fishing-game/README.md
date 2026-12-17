@@ -1,37 +1,26 @@
-# Northwoods — fishing prototype
+# Northwoods · Shore fishing
 
-A standalone, browser-playable low-poly fishing vertical slice for Minnesota Lakes on Chain. This folder is isolated from the existing Lake Explorer. It uses WebGL and procedural geometry in a single HTML file, with no dependencies, build step, or external artwork.
+![Chromium gameplay](shore.png)
 
-![Actual in-engine gameplay screenshot](screenshot.jpg)
+Open index.html directly in a browser or serve the repository root with `python -m http.server 8000` and visit /fishing-game/. [Portrait capture](portrait.png). The original WebGL dock lives in dock.html. Other lake IDs still route to that experience and require its generated catalog. The five launch waters work offline as a single file.
 
-## Run locally
+Tap a moving shadow or cast at the middle fish with the button. Wait past the small dips and tap when the bobber disappears. Early pulls and late taps lose the fish. Change waters or light to reroll the three encounters. The local journal counts discoveries separately by lake and species. The game writes no physical observations, tokens or wallet records. Switching lakes or light ends a cast.
 
-From the repository root:
+## Design and evidence
 
-```sh
-python3 -m http.server 8000
-```
+The [Nintendo fishing guide](https://play.nintendo.com/news-tips/tips-tricks/fishing-new-horizons-tips-and-tricks/) describes shadow clues, positioning and waiting for a full bite. This original canvas version uses a fixed angler, Minnesota scenery, three moving targets, a 2.2 second response window and a lake-specific collection goal. No copied sprites. Scenery is illustrative. This is a 2D prototype, without free movement, seasons or audio.
 
-Open `http://localhost:8000/fishing-game/` in a WebGL-capable browser. Alternatively, open `fishing-game/index.html` directly.
+Four destinations come from the original [Minnedemo selection](../docs/minnedemo-react-demo-context-summary-2024-09-02.md#L99). Mille Lacs is the fifth. Survey totals below sum positive TOTAL_CATCH by exact DOW in attached_assets/GLOBAL_CATCH_FILE.CSV, across years, gear and survey types. Counts include species outside the playable selection. Labels may include hybrids. Never sum across same-name waters.
 
-## Play
+| Lake | DOW | Years | Survey catch | Species labels |
+|---|---|---|---:|---:|
+| Minnetonka | 27013300 | 1997–2022 | 63,840 | 37 |
+| Vermilion | 69037800 | 1981–2022 | 185,591 | 38 |
+| Leech | 11020300 | 1986–2022 | 551,282 | 45 |
+| Mille Lacs | 48000200 | 1986–2022 | 351,053 | 37 |
 
-1. Tap **Cast line** (or press Space).
-2. Wait for a bite, then tap **Hook fish**.
-3. Tap **Reel in** repeatedly to land the fish.
-4. Open the **Field journal** to see catches. The journal persists in browser-local storage.
+Superior (16000100) has no catch rows in that file. The [MN DNR 2024 summer creel report](https://files.dnr.state.mn.us/areas/fisheries/lakesuperior/summercreel2024.pdf) estimates 45,653 lean and 676 siscowet lake trout, 2,354 coho, 1,629 pink and 633 Chinook salmon. Only these four entries are used. This is separate angler evidence and does not change the NFT manifest.
 
-## Prototype scope
+[Gear selectivity](https://www.dnr.state.mn.us/areas/fisheries/waterville/lakesurveys.html) and uneven effort limit comparisons. For gameplay, intersect positive counts with a curated roster and weight each draw by count raised to 0.32. This compresses dominant catches while preserving ordering. Double weights for walleye, black crappie and lake trout at dawn and dusk. Those multipliers and the exponent are design choices. No current fishing probabilities are implied. Test against uniform draws by measuring first five casts, unique discoveries and repeat visits per lake before tuning further. Rerolling is free, so never award scarce assets based on local catches.
 
-- Procedural 3D dock, character, trees, terrain, animated water, rod, fishing line and bobber.
-- Cast, wait, bite, hook, reel and catch states; touch and keyboard controls.
-- Local virtual catch journal with fish species and lengths.
-- Tested in desktop Chromium through a full catch and reload; mobile device performance not yet verified.
-
-The lake environment and fish encounter table are illustrative, **not actual DNR lake geometry or survey-derived probabilities**. No NFT, wallet, real-world catch verification, multiplayer or conservation-data integration is implemented. Virtual catches must remain separate from verified real-world records.
-
-The next integration should reuse the Lake Explorer's lake identity and fish data loaded by `../js/data-loader.js`, with explicitly documented game-specific species availability, data provenance and missing-data behavior. This prototype does not alter the existing explorer or its production entry point.
-
-## Data-backed mode (foundation branch)
-
-Generate the candidate catalog: `python scripts/build-lake-catalog.py` from the repo root. Open the game with `?lake=<8-digit DOW>` via the vision screen. This restricts available species to positive historical catch records matched by exact DNR ID; the scene, encounter weighting and virtual lengths are still illustrative. Missing/unmatched catalogs block lake-specific play. The standalone game continues to work as the original demo, with a separate local journal per selected lake.
+Run `python scripts/shore.py` from the root to regenerate inline counts. With Python Playwright and Chromium installed, run `python scripts/test-shore.py` from root for a five-lake catch and reload check.
