@@ -28,3 +28,17 @@ Superior (16000100) has no catch rows in that file. The [MN DNR 2024 summer cree
 [Gear selectivity](https://www.dnr.state.mn.us/areas/fisheries/waterville/lakesurveys.html) and uneven effort limit comparisons. For gameplay, intersect positive counts with a curated roster and weight each draw by count raised to 0.32. This compresses dominant catches while preserving ordering. Double weights for walleye, black crappie and lake trout at dawn and dusk. Those multipliers and the exponent are design choices. No current fishing probabilities are implied. Test against uniform draws by measuring first five casts, unique discoveries and repeat visits per lake before tuning further. Rerolling is free, so never award scarce assets based on local catches.
 
 Run `python scripts/shore.py` from the root to regenerate inline counts. With Python Playwright and Chromium installed, run `python scripts/test-shore.py` from root for a five-lake catch and reload check. Run `python scripts/test-shore3d.py` for the walkable shore acceptance suite. Both support `CHROME_BIN` to select an installed Chromium. Headless tests do not establish iPhone performance or visual fidelity.
+
+## Record a 3D gameplay demonstration
+
+Install Python Playwright, its Chromium browser, and FFmpeg, then run from the repository root:
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python scripts/render-shore3d.py --output northwoods-walk-and-catch.mp4
+```
+
+The recorder uses a fresh browser save, real drag inputs and the cast/hook button. It captures actual compositor frames from the running game: walk, aim, cast, wait for the bite, hook, celebrate and open the journal. It checks that the angler moved and exactly one catch was saved before encoding the H.264 MP4. There are no teleports, forced fish or fabricated catch events. The random seed (default 42) controls encounters, but browser timing can vary. A failed playthrough exits without replacing the output.
+
+Use `--width 720 --height 1280` for a larger portrait, `--width 960 --height 540` for landscape, or `--lowres` on slower machines. `--fps` sets presentation frame rate (not guaranteed renderer throughput); `--seed` changes encounter randomness. Set `CHROME_BIN` or use `--chrome` to select an installed Chromium.
