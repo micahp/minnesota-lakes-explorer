@@ -23,3 +23,16 @@ The five launch waters use the new album. The legacy dock is separate. Existing 
 See shore.feature. Scenarios are product requirements. The Python browser smoke test covers a subset of J1–J4. W1–W4 require a future renderer and device tests. Preserve the current build for comparison. Start with one walkable shore and two contrasting fish. Expand to all five only after the loop works.
 
 For the first moderated test, ask five new players to land one fish and show it in their journal without coaching. Target four successes within two minutes, zero names leaked before landing and zero duplicate saves. Compare with the current stationary build. Record misses due to aiming versus timing, mistaken taps while walking, and whether a player chooses another cast. On a target iPhone check portrait and landscape, silent mode, reduced motion, background/resume, and a sustained 30 fps during a five-minute walk and cast. These are proposed targets, not measured results. If walking interferes with catching, keep a stationary cast option and revise movement before adding scenery.
+
+## Real places and lake participation · planned
+
+See [lake research and design decisions](LAKES.md) and [Gherkin scenarios](lake-progression.feature). These extend W1–W4.
+
+- **GEO-01** As a local angler, I want to recognize the actual pier, shoreline and boat launch from their relative positions so I can revisit a familiar place.
+- **GEO-02** As a remote visitor, I want to learn a location's name and explore its landmarks without seeing the fish roster.
+- **BOAT-01** As a shore angler, I want to earn my first canoe through play and launch it without a wallet.
+- **BOAT-02** As a returning player, I want to cross water to a new habitat, fish there and return to a familiar landing without losing my journal.
+- **ECO-01** As a lake NFT holder, I want to see eligible activity, pending and credited rewards, and why an event was excluded.
+- **ECO-02** As a real angler, I want credit for useful observations and control over the privacy of my fishing spot.
+- **ECO-03** As a collector, I want separate trends for verified community observations and virtual visits so I can understand both.
+- **DATA-01** As a player, I want reviewed observations to inform later encounters without changing my past discoveries or revealing new species.

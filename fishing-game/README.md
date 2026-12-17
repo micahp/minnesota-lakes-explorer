@@ -6,6 +6,10 @@ Open index.html directly in a browser or serve the repository root with `python 
 
 Tap a moving shadow or cast at the middle fish with the button. Wait past the small dips and tap when the bobber disappears. Early pulls and late taps lose the fish. Change waters or light to reroll the three encounters. The local journal counts discoveries separately by lake and species. The game writes no physical observations, tokens or wallet records. Switching lakes or light ends a cast.
 
+## Product planning
+
+Start with [real fishing spots, boats and FISH](LAKES.md), [player stories](STORIES.md) and [planned acceptance scenarios](lake-progression.feature). The current game has five waters. The ten-lake plan, mapped locations, boat progression and owner rewards are proposals.
+
 ## Design and evidence
 
 The [Nintendo fishing guide](https://play.nintendo.com/news-tips/tips-tricks/fishing-new-horizons-tips-and-tricks/) describes shadow clues, positioning and waiting for a full bite. This original canvas version uses a fixed angler, Minnesota scenery, three moving targets, a 2.2 second response window and a lake-specific collection goal. No copied sprites. Scenery is illustrative. This is a 2D prototype, without free movement, seasons or audio.
